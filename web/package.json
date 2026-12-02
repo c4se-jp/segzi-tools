@@ -1,0 +1,22 @@
+{
+  "name": "segzify-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "wasm": "wasm-pack build wasm --target web --out-dir ../pkg --release -- --locked",
+    "dev": "npm run wasm && vite",
+    "build": "npm run wasm && vite build",
+    "test": "npm run wasm && node --test test/*.test.js",
+    "preview": "vite preview"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
+  },
+  "devDependencies": {
+    "vite": "^7.3.1",
+    "wasm-pack": "^0.15.1"
+  }
+}

@@ -2,3 +2,7 @@
 /.delta/
 /target/
 tags*
+/web/node_modules/
+/web/dist/
+/web/pkg/
+/web/wasm/target/
