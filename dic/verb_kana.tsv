@@ -2,6 +2,7 @@
 # UniDic keys use modern kanji; historical_base changes kana only.
 伴う	トモナウ	五段-ワア行	伴う	伴ふ	kana_replacements.tsv
 会う	アウ	五段-ワア行	会う	会ふ	kana_replacements.tsv
+合う	アウ	五段-ワア行	合う	合ふ	https://kotobank.jp/word/合う
 問う	トウ	五段-ワア行	問う	問ふ	kana_replacements.tsv
 奪う	ウバウ	五段-ワア行	奪う	奪ふ	kana_replacements.tsv
 疑う	ウタガウ	五段-ワア行	疑う	疑ふ	kana_replacements.tsv
@@ -12,6 +13,7 @@
 担う	ニナウ	五段-ワア行	担う	担ふ	kana_replacements.tsv
 思う	オモウ	五段-ワア行	思う	思ふ	https://kotobank.jp/word/思う
 買う	カウ	五段-ワア行	買う	買ふ	https://kotobank.jp/word/買う
+迷う	マヨウ	五段-ワア行	迷う	迷ふ	https://kotobank.jp/word/迷う
 合わせる	アワセル	下一段-サ行	合わせる	合はせる	https://kotobank.jp/word/合せる
 組み合わせる	クミアワセル	下一段-サ行	組み合わせる	組み合はせる	https://kotobank.jp/word/合せる
 行う	オコナウ	五段-ワア行	行う	行ふ	kana_replacements.tsv
@@ -36,4 +38,5 @@
 与える	アタエル	下一段-ア行	与える	与へる	kana_replacements.tsv
 例える	タトエル	下一段-ア行	譬える	譬へる	kana_replacements.tsv
 植える	ウエル	下一段-ア行	植える	植ゑる	https://kotobank.jp/word/植える
+替える	カエル	下一段-ア行	替える	替へる	https://kotobank.jp/word/替える
 伝える	ツタエル	下一段-ア行	伝える	伝へる	https://kotobank.jp/word/伝える
