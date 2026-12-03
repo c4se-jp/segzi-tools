@@ -7,16 +7,17 @@
     "dev": "npm run wasm && vite",
     "build": "npm run wasm && vite build",
     "test": "npm run wasm && node --test test/*.test.js",
+    "format": "oxfmt src test index.html package.json",
+    "format:check": "oxfmt --check src test index.html package.json",
+    "lint": "oxlint --deny-warnings src test",
     "preview": "vite preview"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "vite": "^7.3.1"
   },
   "engines": {
     "node": ">=22.12.0"
-  },
-  "overrides": {
-    "tar": "^8.0.2"
-  },
-  "devDependencies": {
-    "vite": "^7.3.1",
-    "wasm-pack": "^0.15.1"
   }
 }

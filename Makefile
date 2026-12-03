@@ -5,7 +5,7 @@ help:
 	@awk -F':.*##' '/^[-_a-zA-Z0-9]+:.*##/{printf"%-12s\t%s\n",$$1,$$2}' $(MAKEFILE_LIST) | sort
 
 .PHONY: format
-format: format-clj format-gha format-rust ## format
+format: format-clj format-gha format-rust format-web ## format
 	npx prettier -w .
 .PHONY: format-clj
 format-clj:
@@ -16,13 +16,16 @@ format-gha:
 .PHONY: format-rust
 format-rust:
 	cargo fmt
+.PHONY: format-web
+format-web:
+	cd web && npm run format
 
 .PHONY: install
 install: ## segzifyをinstallする
 	cargo install --path . --locked
 
 .PHONY: lint
-lint: lint-clj lint-gha lint-sh ## lint
+lint: lint-clj lint-gha lint-sh lint-web ## lint
 .PHONY: lint-clj
 lint-clj:
 	cljstyle check
@@ -36,6 +39,9 @@ lint-gha:
 .PHONY: lint-sh
 lint-sh:
 	shellcheck scripts/*.sh
+.PHONY: lint-web
+lint-web:
+	cd web && npm run format:check && npm run lint
 
 .PHONY: test
 test: ## test

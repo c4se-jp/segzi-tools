@@ -42,10 +42,11 @@ Vimでは `:%!segzify` で變換できます。
 
 WebAssemblyを使ひ、browser內で文章を變換します。文章はserverへ送信しません。初回は辭書を含む大きなfileの讀込みと初期化に時間がかかります。
 
-Rust 1.98.1以降、`wasm32-unknown-unknown` target、Node.js 22.12以降を用意し、repositoryのrootから次を實行します。
+Rust 1.98.1以降、`wasm32-unknown-unknown` target、`wasm-pack`、Node.js 22.12以降を用意し、repositoryのrootから次を實行します。
 
 ```sh
 rustup target add wasm32-unknown-unknown
+cargo install wasm-pack --locked
 cd web
 npm ci
 npm run dev
@@ -54,6 +55,8 @@ npm run dev
 表示されたURLをbrowserで開いてください。`npm run dev`は起動前にWasmをrelease buildします。配布用fileを試作するには`npm run build`を使ひます。Rustのsourceを變更した場合は再buildが必要です。
 
 `rustup`以外のRustが優先されてゐる場合は、使用中の`rustc`にtargetを導入するか、`rustup`のtoolchainがPATHで優先されるようにしてください。WasmとCLIの變換結果・報吿を比較するtestは`web`で`npm test`を實行します。
+
+Web版の整形には`npm run format`、整形の檢査とlintには`npm run format:check`と`npm run lint`を使ひます。
 
 變換結果は必ずしも正確ではありません。畫面に表示される候補も誤變換や未變換を網羅しないため、原文と照合してください。
 
