@@ -9,6 +9,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint-web:
+    name: Lint Web
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    runs-on: ubuntu-26.04
+    steps:
+      - name: コードをチェックアウト
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Node.jsをインストール
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: 依存をインストール
+        working-directory: web
+        run: npm ci
+      - name: 整形とlintを檢査
+        working-directory: web
+        run: npm run format:check && npm run lint
+
   lint-gha:
     permissions:
       checks: write

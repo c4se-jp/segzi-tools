@@ -55,6 +55,8 @@ npm run dev
 
 `rustup`以外のRustが優先されてゐる場合は、使用中の`rustc`にtargetを導入するか、`rustup`のtoolchainがPATHで優先されるようにしてください。WasmとCLIの變換結果・報吿を比較するtestは`web`で`npm test`を實行します。
 
+Web版の整形には`npm run format`、整形の檢査とlintには`npm run format:check`と`npm run lint`を使ひます。
+
 變換結果は必ずしも正確ではありません。畫面に表示される候補も誤變換や未變換を網羅しないため、原文と照合してください。
 
 ### CLIの詳細
