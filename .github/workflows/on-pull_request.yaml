@@ -43,6 +43,48 @@ jobs:
       reporter: >-
         ${{ github.event.pull_request.head.repo.fork && 'local' || 'github-pr-review' }}
 
+  test-web:
+    name: Test Web
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    runs-on: ubuntu-26.04
+    steps:
+      - name: コードをチェックアウト
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Node.jsをインストール
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Cargo.tomlからRustの版を取得
+        run: |
+          rust_version="$(cargo metadata --no-deps --format-version=1 |
+            jq -er --arg manifest_path "$GITHUB_WORKSPACE/Cargo.toml" \
+              '.packages[] |
+              select(.manifest_path == $manifest_path) |
+              .rust_version')"
+          printf 'RUSTUP_TOOLCHAIN=%s\n' "$rust_version" >> "$GITHUB_ENV"
+      - name: RustとWasm targetをインストール
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-unknown-unknown
+      - name: Rustの依存とbuild結果をキャッシュ
+        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: |
+            .
+            web/wasm
+      - name: wasm-packをインストール
+        run: cargo install wasm-pack --version 0.15.1 --locked
+      - name: 依存をインストール
+        working-directory: web
+        run: npm ci
+      - name: Webのtestを實行
+        working-directory: web
+        run: npm test
+
   test:
     name: Test
     permissions:
