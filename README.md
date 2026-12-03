@@ -42,10 +42,11 @@ Vimでは `:%!segzify` で變換できます。
 
 WebAssemblyを使ひ、browser內で文章を變換します。文章はserverへ送信しません。初回は辭書を含む大きなfileの讀込みと初期化に時間がかかります。
 
-Rust 1.98.1以降、`wasm32-unknown-unknown` target、Node.js 22.12以降を用意し、repositoryのrootから次を實行します。
+Rust 1.98.1以降、`wasm32-unknown-unknown` target、`wasm-pack`、Node.js 22.12以降を用意し、repositoryのrootから次を實行します。
 
 ```sh
 rustup target add wasm32-unknown-unknown
+cargo install wasm-pack --locked
 cd web
 npm ci
 npm run dev
