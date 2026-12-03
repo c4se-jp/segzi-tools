@@ -336,19 +336,23 @@ impl Converter {
         let mut last = 0;
         for mut token in tokens {
             let surface = token.surface.to_string();
-            let Some((range, replacement)) = self.verb_kana.replacement(&surface, &token.details())
-            else {
-                continue;
+            let details = token.details();
+            let edits = if let Some(edit) = self.verb_kana.replacement(&surface, &details) {
+                vec![edit]
+            } else {
+                self.verb_kana.compound_replacements(&surface, &details)
             };
-            let (Some(&start), Some(&end)) = (
-                source_offsets.get(&(token.byte_start + range.start)),
-                source_offsets.get(&(token.byte_start + range.end)),
-            ) else {
-                continue;
-            };
-            result.push_str(&text[last..start]);
-            result.push_str(replacement);
-            last = end;
+            for (range, replacement) in edits {
+                let (Some(&start), Some(&end)) = (
+                    source_offsets.get(&(token.byte_start + range.start)),
+                    source_offsets.get(&(token.byte_start + range.end)),
+                ) else {
+                    continue;
+                };
+                result.push_str(&text[last..start]);
+                result.push_str(replacement);
+                last = end;
+            }
         }
         result.push_str(&text[last..]);
         result
@@ -433,6 +437,28 @@ mod tests {
     }
 
     #[test]
+    fn normalizes_compound_components() {
+        let converter = Converter::embedded().unwrap();
+        for (source, expected) in [
+            (
+                "及ぼし合う。話し合わない。協力し合う。",
+                "及ぼし合ふ。話し合はない。協力し合ふ。",
+            ),
+            (
+                "思い合う。思い出す。思い合わせる。",
+                "思ひ合ふ。思ひ出す。思ひ合はせる。",
+            ),
+            ("迷い込む。植え替える。", "迷ひ込む。植ゑ替へる。"),
+            ("話し合った。話し合って。", "話し合った。話し合って。"),
+            ("思い。話し合い。競う。", "思い。話し合い。競う。"),
+        ] {
+            let actual = converter.normalize_verb_kana(source);
+            assert_eq!(actual, expected, "{source}");
+            assert_eq!(converter.normalize_verb_kana(&actual), actual, "{source}");
+        }
+    }
+
+    #[test]
     fn normalizes_godan_forms_and_preserves_onbin() {
         let converter = Converter::embedded().unwrap();
         for (source, expected) in [
@@ -510,7 +536,7 @@ mod tests {
             ),
             (
                 "人がいる。弓をいる。豆をいる。おもう。かう。植木。思い出す。",
-                "人がいる。弓をいる。豆をいる。おもう。かう。植木。思い出す。",
+                "人がいる。弓をいる。豆をいる。おもう。かう。植木。思ひ出す。",
             ),
             ("考えよ。考えさせる。思い。", "考えよ。考えさせる。思い。"),
         ] {

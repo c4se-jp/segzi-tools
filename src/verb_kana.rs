@@ -179,6 +179,85 @@ impl VerbKana {
         }
         None
     }
+
+    // UniDic may represent a compound as one verb. Match both its written
+    // base and lexical reading; suffix matching alone would misidentify
+    // unrelated words and spelling variants.
+    pub(crate) fn compound_replacements(
+        &self,
+        surface: &str,
+        details: &[&str],
+    ) -> Vec<(Range<usize>, &'static str)> {
+        if details.len() < 11 || details[0] != "動詞" {
+            return Vec::new();
+        }
+        let mut edits = Vec::new();
+        for (lemma, entries) in &self.entries {
+            for entry in entries {
+                // A suffix retains its own conjugation and base spelling.
+                if details[7] != lemma
+                    && details[7].ends_with(lemma)
+                    && details[6].ends_with(&entry.reading)
+                    && details[10].ends_with(&entry.modern_base)
+                    && details[4] == entry.conjugation
+                {
+                    let suffix_start = details[10].len() - entry.modern_base.len();
+                    if surface.len() >= suffix_start
+                        && surface.is_char_boundary(suffix_start)
+                        && surface.get(..suffix_start) == details[10].get(..suffix_start)
+                    {
+                        let mut suffix_details = details.to_vec();
+                        suffix_details[6] = &entry.reading;
+                        suffix_details[7] = lemma;
+                        suffix_details[10] = &entry.modern_base;
+                        if let Some((range, replacement)) =
+                            self.replacement(&surface[suffix_start..], &suffix_details)
+                        {
+                            edits.push((
+                                range.start + suffix_start..range.end + suffix_start,
+                                replacement,
+                            ));
+                        }
+                    }
+                }
+                // A first element appears in its continuative form.
+                let (written, reading, replacement) = match entry.rule {
+                    Rule::GodanHa => {
+                        let Some(reading) = entry.reading.strip_suffix('ウ') else {
+                            continue;
+                        };
+                        (format!("{}い", entry.prefix), format!("{reading}イ"), "ひ")
+                    }
+                    Rule::Ichidan { modern, historical } => {
+                        let Some(reading) = entry.reading.strip_suffix('ル') else {
+                            continue;
+                        };
+                        (
+                            format!("{}{modern}", entry.prefix),
+                            reading.to_owned(),
+                            historical,
+                        )
+                    }
+                    Rule::InternalWa { .. } => continue,
+                };
+                if surface.starts_with(&written)
+                    && details[10].starts_with(&written)
+                    && details[10].len() > written.len()
+                    && details[6].starts_with(&reading)
+                    && details[6].len() > reading.len()
+                {
+                    edits.push((entry.prefix.len()..written.len(), replacement));
+                }
+            }
+        }
+        edits.sort_by_key(|(range, _)| (range.start, range.end));
+        edits.dedup();
+        // Do not choose arbitrarily between overlapping analyses.
+        if edits.windows(2).any(|pair| pair[0].0.end > pair[1].0.start) {
+            return Vec::new();
+        }
+        edits
+    }
 }
 
 fn ichidan_edit(
