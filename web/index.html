@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>segzify — 正字・正かなづかひ變換</title>
+  </head>
+  <body>
+    <main>
+      <h1>segzify</h1>
+      <p>文章を正字・正かなづかひへ變換します。變換はこのbrowser內で行ひ、文章を送信しません。</p>
+      <p>變換結果は必ずしも正確ではありません。原文と照合して御確認ください。</p>
+      <label for="source">原文</label>
+      <textarea id="source" rows="10" placeholder="ここに文章を入力してください"></textarea>
+      <button id="convert" disabled>準備中…</button>
+      <p id="status" role="status" aria-live="polite">
+        變換器を讀み込んでゐます。初回は時間がかかる場合があります。
+      </p>
+      <label for="output">變換結果</label>
+      <textarea id="output" rows="10" readonly></textarea>
+      <section aria-labelledby="report-heading">
+        <h2 id="report-heading">確認が必要な候補</h2>
+        <p>報吿は誤變換や未變換を網羅するものではありません。</p>
+        <div id="report"></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
