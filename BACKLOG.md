@@ -74,6 +74,7 @@
 
 ## Repository外の公開作業
 
-- [ ] Google Cloud projectを用意し、Billing、Terraform state bucket、Terraform applyを實施する。
+- [x] `CLOUDSDK_ACTIVE_CONFIG_NAME=c4se`で設定されたGoogle Cloud project `c4se-197915`をdeployment targetにする。
+- [ ] Billingを確認し、OpenTofu state bucketを作り、OpenTofu applyを實施する。
 - [ ] `GCP_PROJECT_ID`等のGitHub repository variablesと`production` environmentのrequired reviewerを設定する。
 - [ ] 初囘deploy後にWeb page、HTTP MCP client、Monitoring SLO/dashboard/alert、budget通知を實際のprojectで確認する。

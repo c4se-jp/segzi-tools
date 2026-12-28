@@ -113,17 +113,17 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Terraformをインストール
-        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      - name: OpenTofuをインストール
+        uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2
         with:
-          terraform_version: 1.14.3
-          terraform_wrapper: false
-      - name: Terraformの整形を檢査
-        run: terraform fmt -check -recursive infra/terraform
-      - name: Terraformを初期化・validate
+          tofu_version_file: .opentofu-version
+          tofu_wrapper: false
+      - name: OpenTofuの整形を檢査
+        run: tofu fmt -check -recursive infra/tofu
+      - name: OpenTofuを初期化・validate
         run: |
-          terraform -chdir=infra/terraform init -backend=false -input=false
-          terraform -chdir=infra/terraform validate
+          tofu -chdir=infra/tofu init -backend=false -input=false
+          tofu -chdir=infra/tofu validate
 
   build-container:
     name: Build Cloud Run container

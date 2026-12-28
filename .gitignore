@@ -8,6 +8,6 @@ tags*
 /web/dist/
 /web/pkg/
 /web/wasm/target/
-/infra/terraform/.terraform/
+/infra/tofu/.terraform/
 *.tfstate
 *.tfstate.*

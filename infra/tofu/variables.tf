@@ -1,6 +1,7 @@
 variable "project_id" {
   description = "Google Cloud project ID."
   type        = string
+  default     = "c4se-197915"
 }
 
 variable "region" {

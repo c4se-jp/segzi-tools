@@ -10,7 +10,7 @@ Cloud Runは `run.app` のHTTPS URLで公開され、認證・認可はありま
 
 少量trafficでは、minimum instances 0のCloud Run一serviceにWeb page・API・MCPをまとめる構成が自然です。request-based billingなら、requestのない時間はinstanceを常時起動せずに済みます。Cloud Runは`run.app`のHTTPS URLも提供するため、最初からcustom domainや外部HTTP Load Balancerを追加する必要もありません。
 
-Web pageだけをCloud Storageへ分離しても、APIとMCPのためCloud Runは必要です。HTTPSのcustom domainでCloud Storageを配信するには外部Application Load Balancer等も要り、低trafficでは別service・設定・請求項目を増やす利點が小さいため、この構成では一containerにまとめます。Cloud Monitoring、Artifact Registry、Terraform state用bucketにも使用量に應じた費用が發生し得るため、budget alertを使ひます。budget alertは支出を停止しません。
+Web pageだけをCloud Storageへ分離しても、APIとMCPのためCloud Runは必要です。HTTPSのcustom domainでCloud Storageを配信するには外部Application Load Balancer等も要り、低trafficでは別service・設定・請求項目を増やす利點が小さいため、この構成では一containerにまとめます。Cloud Monitoring、Artifact Registry、OpenTofu state用bucketにも使用量に應じた費用が發生し得るため、budget alertを使ひます。budget alertは支出を停止しません。
 
 靜的fileのうちhash付き`/_app/immutable/` assetは一年間cacheし、HTMLは`no-cache`で毎囘再檢證させます。releaseを切り替へても古いpageが新しいasset名を要求しないよう、SvelteKitのhash付きasset名を使ひます。
 
@@ -18,16 +18,16 @@ Web pageだけをCloud Storageへ分離しても、APIとMCPのためCloud Run�
 
 ## 初囘bootstrap
 
-Google Cloud projectでbillingを有効にし、Terraformを實行するGoogle identityにCloud Run、Artifact Registry、IAM、Cloud Monitoringを設定できる権限を付與します。費用警告もTerraformで作る場合は、billing budgetを作成できる権限も必要です。
+Google Cloud projectでbillingを有効にし、OpenTofuを實行するGoogle identityにCloud Run、Artifact Registry、IAM、Cloud Monitoringを設定できる権限を付與します。費用警告もOpenTofuで作る場合は、billing budgetを作成できる権限も必要です。
 
-Terraform state用のGCS bucketを一度作成します。bucket名はproject內で一意にしてください。
+OpenTofu state用のGCS bucketを一度作成します。bucket名はproject內で一意にしてください。
 
 ```sh
-PROJECT_ID="your-project-id"
-REGION="asia-northeast1"
-STATE_BUCKET="${PROJECT_ID}-segzify-tfstate"
+export CLOUDSDK_ACTIVE_CONFIG_NAME="c4se"
+PROJECT_ID="$(gcloud config get-value project)"
+REGION="$(gcloud config get-value compute/region)"
+STATE_BUCKET="${PROJECT_ID}-segzify-tofu-state"
 
-gcloud config set project "$PROJECT_ID"
 gcloud auth application-default login
 gcloud storage buckets create "gs://${STATE_BUCKET}" \
   --project "$PROJECT_ID" \
@@ -36,14 +36,13 @@ gcloud storage buckets create "gs://${STATE_BUCKET}" \
 gcloud storage buckets update "gs://${STATE_BUCKET}" --versioning
 ```
 
-Terraformのbackendを初期化し、Google Cloud資源を作ります。
+OpenTofuのbackendを初期化し、Google Cloud資源を作ります。
 
 ```sh
-cd infra/terraform
-terraform init \
+tofu -chdir=infra/tofu init \
   -backend-config="bucket=${STATE_BUCKET}" \
   -backend-config="prefix=segzify/prod"
-terraform apply \
+tofu -chdir=infra/tofu apply \
   -var="project_id=${PROJECT_ID}" \
   -var="region=${REGION}" \
   -var="billing_account_id=000000-000000-000000" \
@@ -56,14 +55,14 @@ terraform apply \
 
 初囘apply時のCloud Run serviceはGoogleのhello containerで作られます。GitHub ActionsのWorkload Identity Federationを設定してmainへ統合すると、candidate revisionのhealth・Web・APIを檢査してからproductionへ切り替へます。
 
-Terraform outputsから、GitHub repository variablesに次を設定します。
+OpenTofu outputsから、GitHub repository variablesに次を設定します。
 
 ```sh
-terraform output -raw workload_identity_provider
-terraform output -raw deploy_service_account
+tofu -chdir=infra/tofu output -raw workload_identity_provider
+tofu -chdir=infra/tofu output -raw deploy_service_account
 ```
 
-- `GCP_PROJECT_ID`: Google Cloud project ID
+- `GCP_PROJECT_ID`: Google Cloud project ID（省略時 `c4se-197915`）
 - `GCP_REGION`: Cloud Run / Artifact Registry region（省略時 `asia-northeast1`）
 - `GCP_WIF_PROVIDER`: `workload_identity_provider` output
 - `GCP_DEPLOY_SERVICE_ACCOUNT`: `deploy_service_account` output

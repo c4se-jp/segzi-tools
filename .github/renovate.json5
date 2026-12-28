@@ -31,15 +31,32 @@
       automerge: true,
     },
     {
-      description: "Group and automerge tested non-major Terraform updates",
+      // Renovate's `terraform` manager covers .tf and .terraform.lock.hcl files for OpenTofu.
+      description: "Group and automerge tested non-major OpenTofu provider updates",
       matchManagers: ["terraform"],
       matchUpdateTypes: ["minor", "patch"],
-      groupName: "Terraform minor and patch updates",
+      groupName: "OpenTofu provider minor and patch updates",
+      automerge: true,
+    },
+    {
+      description: "Group and automerge tested non-major OpenTofu CLI updates",
+      matchManagers: ["custom.regex"],
+      matchPackageNames: ["opentofu/opentofu"],
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "OpenTofu CLI minor and patch updates",
       automerge: true,
     },
   ],
 
   customManagers: [
+    {
+      customType: "regex",
+      datasourceTemplate: "github-releases",
+      depNameTemplate: "opentofu/opentofu",
+      managerFilePatterns: ["/\\.opentofu-version$/"],
+      matchStrings: ["(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      versioningTemplate: "semver",
+    },
     {
       customType: "regex",
       datasourceTemplate: "github-releases",
