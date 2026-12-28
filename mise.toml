@@ -1,0 +1,2 @@
+[tools]
+rust = { version = "1.98.1", targets = "wasm32-unknown-unknown", components = "rustfmt,clippy,rust-analyzer" }
