@@ -38,27 +38,35 @@ printf '国語を学ぶ\n' | segzify
 
 Vimでは `:%!segzify` で變換できます。
 
-### Web版（試驗的）
+### Web pageとMCP server
 
-WebAssemblyを使ひ、browser內で文章を變換します。文章はserverへ送信しません。初回は辭書を含む大きなfileの讀込みと初期化に時間がかかります。
+Web pageはSvelteKit、HTTP APIとMCP serverはRustで實裝してゐます。Web pageから送信した文章はserverで變換し、永續保存やlog出力はしません。
 
-Rust 1.98.1以降、`wasm32-unknown-unknown` target、`wasm-pack`、Node.js 22.12以降を用意し、repositoryのrootから次を實行します。
+Rust 1.98.1以降、Node.js 22.17以降とnpmを用意します。開發時はserverとSvelteKitを別々のterminalで起動します。
 
 ```sh
-rustup target add wasm32-unknown-unknown
-cargo install wasm-pack --locked
+cargo run -p segzify-server
+```
+
+```sh
 cd web
 npm ci
 npm run dev
 ```
 
-表示されたURLをbrowserで開いてください。`npm run dev`は起動前にWasmをrelease buildします。配布用fileを試作するには`npm run build`を使ひます。Rustのsourceを變更した場合は再buildが必要です。
+Viteの開發serverが `/api` requestをRust serverへproxyします。Rust serverが未起動なら、Web pageは表示できますが變換requestは失敗します。
 
-`rustup`以外のRustが優先されてゐる場合は、使用中の`rustc`にtargetを導入するか、`rustup`のtoolchainがPATHで優先されるようにしてください。WasmとCLIの變換結果・報吿を比較するtestは`web`で`npm test`を實行します。
+本番用static fileは `cd web && npm run build` で作成します。Docker imageにstatic fileとRust serverを同梱し、同一originの ` / `、`/api/convert`、`/mcp` として配信します。Google Cloudへの初囘bootstrapとdeployは[deploy手順](docs/deployment.md)を參照してください。
 
-Web版の整形には`npm run format`、整形の檢査とlintには`npm run format:check`と`npm run lint`を使ひます。
+MCP Streamable HTTP endpointは `/mcp` です。`convert_japanese_orthography` toolは `text` を受け取り、變換結果とreportを返します。認證・認可は設けてゐません。入力は最大10,000文字、request bodyは最大128 KiBで、變換requestは一instanceあたり毎分120件までです。
 
-變換結果は必ずしも正確ではありません。畫面に表示される候補も誤變換や未變換を網羅しないため、原文と照合してください。
+APIとerror statusの詳細は[HTTP API仕様](docs/api.md)を參照してください。
+
+ChromeがWebMCP APIを提供する場合、pageは同じ變換機能をbrowser toolとして登録します。APIがないbrowserでは通常のWeb UIを使へます。WebMCPはsecure contextを要する試驗的なbrowser機能で、Chromeでの提供狀況に依存します。
+
+變換結果は必ずしも正確ではありません。reportも誤變換や未變換を網羅しないため、原文と照合してください。
+
+`cd web && npm run check` はSvelte/JavaScriptの型とa11y檢査、`npm test` はWeb API clientのunit test、`npm run format:check` と `npm run lint` は整形とlintを行ひます。
 
 ### CLIの詳細
 

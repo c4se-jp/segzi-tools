@@ -21,6 +21,10 @@ include = [
     "Cargo.lock",
 ]
 
+[workspace]
+members = ["server"]
+resolver = "3"
+
 [[bin]]
 name = "segzify"
 path = "src/main.rs"

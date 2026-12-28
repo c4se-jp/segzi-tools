@@ -1,0 +1,85 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/svelte";
+import { afterEach, expect, test, vi } from "vitest";
+import Page from "../src/routes/+page.svelte";
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+test("shows the loading, result, report, and edited-input states", async () => {
+  /** @type {(response: { ok: boolean, json: () => Promise<object> }) => void} */
+  let resolveFetch = () => {};
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveFetch = resolve;
+        }),
+    ),
+  );
+  render(Page);
+
+  const input = /** @type {HTMLTextAreaElement} */ (screen.getByRole("textbox", { name: "原文" }));
+  const convertButton = /** @type {HTMLButtonElement} */ (
+    screen.getByRole("button", { name: /變換する/ })
+  );
+  const clearButton = /** @type {HTMLButtonElement} */ (
+    screen.getByRole("button", { name: "消去" })
+  );
+  expect(convertButton.disabled).toBe(true);
+
+  await fireEvent.input(input, { target: { value: "国語を学ぶ" } });
+  expect(convertButton.disabled).toBe(false);
+  await fireEvent.click(convertButton);
+
+  expect(input.disabled).toBe(true);
+  expect(clearButton.disabled).toBe(true);
+  expect(convertButton.disabled).toBe(true);
+  expect(screen.getByRole("status").textContent).toContain("變換しています");
+
+  resolveFetch({
+    ok: true,
+    json: async () => ({
+      result: "國語を學ぶ",
+      report: {
+        unresolved_ambiguous_characters: [],
+        boundary_skipped_compound_replacements: [],
+        unresolved_bunka_replacements: [{ source: "例", target: "例", count: 1 }],
+      },
+    }),
+  });
+
+  await waitFor(() => expect(screen.getByText("國語を學ぶ")).toBeTruthy());
+  expect(screen.getByRole("status").textContent).toContain("變換が完了");
+  expect(screen.getByRole("heading", { name: "變換時に見つかった候補" })).toBeTruthy();
+  expect(screen.getByText("例 → 例（1件）")).toBeTruthy();
+
+  await fireEvent.input(input, { target: { value: "別の文章" } });
+  expect(screen.queryByText("國語を學ぶ")).toBeNull();
+  expect(screen.getByRole("status").textContent).toContain("入力が變はりました");
+});
+
+test("shows API errors and lets the user clear the input", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => ({
+      ok: false,
+      json: async () => ({ error: "requestが多すぎます。" }),
+    })),
+  );
+  render(Page);
+
+  const input = /** @type {HTMLTextAreaElement} */ (screen.getByRole("textbox", { name: "原文" }));
+  await fireEvent.input(input, { target: { value: "国語を学ぶ" } });
+  await fireEvent.click(screen.getByRole("button", { name: /變換する/ }));
+
+  expect((await screen.findByRole("alert")).textContent).toContain("requestが多すぎます");
+  await fireEvent.click(screen.getByRole("button", { name: "消去" }));
+  expect(input.value).toBe("");
+  expect(screen.getByRole("status").textContent).toContain("入力を消去しました");
+  expect(
+    /** @type {HTMLButtonElement} */ (screen.getByRole("button", { name: /變換する/ })).disabled,
+  ).toBe(true);
+});

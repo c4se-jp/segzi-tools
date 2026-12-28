@@ -19,49 +19,49 @@
 
 ### 1. 要件・技術調査（P0: 實裝着手前）
 
-- [ ] 變換APIの契約を定める。入力、出力、旣存reportの扱ひ、error形式、文字數上限、HTTP statusを明文化する。
-- [ ] h5iを小さなspikeで評價する。HTTP transportとMCP protocol、Rustとの統合、竝行request、error handling、logging、dependencyの保守狀況を確認する。採用しない場合は理由と代替案を記錄する。
-- [ ] WebMCPの一次資料を調査し、Chromeの對應狀況、API/permission要件、利用できるMCP toolの公開方法、未對應browserでの擧動を記錄する。
-- [ ] 一人利用・少量trafficを想定し、Cloud Run一service構成とCloud Storage/CDN構成の費用を公式pricingとquotaで比較する。run.appのHTTPS endpointで開始し、custom domainが必要になった場合はdomain mapping等の費用と制約を比較する。
-- [ ] SLIの計測元、4xx/5xxの分類、latencyの計測境界、SLOの通知條件を決める。
+- [x] 變換APIの契約を定める。入力、出力、旣存reportの扱ひ、error形式、文字數上限、HTTP statusを明文化する。[API仕様](docs/api.md)
+- [x] h5iを小さなspikeで評價する。HTTP transportとMCP protocol、Rustとの統合、竝行request、error handling、logging、dependencyの保守狀況を確認する。採用しない場合は理由と代替案を記錄する。[技術決定](docs/adr-0003-server-stack.md)。crates.ioにpackageがなく、公開Git sourceのAxum featureもworkspace manifestの解決に失敗したため採用しない。
+- [x] WebMCPの一次資料を調査し、Chromeの對應狀況、API/permission要件、利用できるMCP toolの公開方法、未對應browserでの擧動を記錄する。WebMCPは對應browserでのみ登録し、それ以外では通常UIを提供する。
+- [x] 一人利用・少量trafficを想定し、Cloud Run一service構成とCloud Storage/CDN構成の費用を公式pricingとquotaで比較する。run.appのHTTPS endpointで開始し、custom domainが必要になった場合はdomain mapping等の費用と制約を比較する。[費用方針と一次資料](docs/deployment.md#費用とquotaの考へ方)
+- [x] SLIの計測元、4xx/5xxの分類、latencyの計測境界、SLOの通知條件を決める。[SLI/SLO](docs/operations.md)
 
 ### 2. RepositoryとRust serverの基盤（P1: 初回公開必須）
 
-- [ ] Wasmを使ったWeb實裝を撤去し、Rust CLIと變換engineを維持したまま、SvelteKit appとRust serverの新しいdirectory/crate構成を作る。CLIと變換engineの旣存契約を壞さない境界を定める。
-- [ ] Rust HTTP serverを作り、health/readiness endpoint、graceful shutdown、設定値、構造化logを整備する。
-- [ ] 變換APIを實裝する。入力長・request body上限、timeout、過大requestへの應答を設け、本文をlogや永續storageへ記錄しない。
-- [ ] h5iの調査結果に基づきMCP serverを實裝する。MCP toolは日本語文の變換を提供し、HTTP transport上で初期化、tool list、tool call、errorを扱ふ。
-- [ ] MCP endpointを認證なしで公開する前提に合はせ、rate limitまたは同等の濫用抑制、最大入力長、接續・request timeoutを設定する。
-- [ ] Rust unit/integration testsで、變換結果、report、MCP protocol、error、境界値、同時requestを確認する。
+- [x] Wasmを使ったWeb實裝を撤去し、Rust CLIと變換engineを維持したまま、SvelteKit appとRust serverの新しいdirectory/crate構成を作る。CLIと變換engineの旣存契約を壞さない境界を定める。
+- [x] Rust HTTP serverを作り、health/readiness endpoint、graceful shutdown、設定値、構造化logを整備する。
+- [x] 變換APIを實裝する。入力長・request body上限、timeout、過大requestへの應答を設け、本文をlogや永續storageへ記錄しない。
+- [x] h5iの調査結果に基づきMCP serverを實裝する。MCP toolは日本語文の變換を提供し、HTTP transport上で初期化、tool list、tool call、errorを扱ふ。
+- [x] MCP endpointを認證なしで公開する前提に合はせ、rate limitまたは同等の濫用抑制、最大入力長、接續・request timeoutを設定する。
+- [x] Rust unit/integration testsで、變換結果、report、MCP protocol、error、境界値、同時requestを確認する。
 
 ### 3. Web pageとDesign System（P1: 初回公開必須）
 
-- [ ] SvelteKit projectを新規に作り、靜的配信に適したbuild/deployment設定を行ふ。
-- [ ] Material Design 3を視覺・interactionの基準として採用し、色、typography、spacing、focus、form、button、responsive layoutを定義する。
-- [ ] `DESIGN.md`を作成する。designmd.aiの考へ方を參考に、systemの目的、design token、componentの使ひ分け、accessibility、實裝規約を記す。
-- [ ] 一畫面の變換UIを作る。入力、變換開始、結果表示、copy、入力消去、處理中・空・errorの狀態を提供する。
-- [ ] 入力上限とrequest errorを利用者に明示し、keyboard操作、screen reader向けlabel/status、十分なcontrastを確保する。
-- [ ] （P2）WebMCPの調査結果が採用に足る場合、對應browserで變換toolを公開する。WebMCP未對應時も通常のWeb UIは同じ機能を使へる。
-- [ ] SvelteKitのformat、lint、type check、buildと、主要UI狀態のtestを整備する。
+- [x] SvelteKit projectを新規に作り、靜的配信に適したbuild/deployment設定を行ふ。
+- [x] Material Design 3を視覺・interactionの基準として採用し、色、typography、spacing、focus、form、button、responsive layoutを定義する。
+- [x] `DESIGN.md`を作成する。designmd.aiの考へ方を參考に、systemの目的、design token、componentの使ひ分け、accessibility、實裝規約を記す。
+- [x] 一畫面の變換UIを作る。入力、變換開始、結果表示、copy、入力消去、處理中・空・errorの狀態を提供する。
+- [x] 入力上限とrequest errorを利用者に明示し、keyboard操作、screen reader向けlabel/status、十分なcontrastを確保する。
+- [x] （P2）WebMCPの調査結果が採用に足る場合、對應browserで變換toolを公開する。WebMCP未對應時も通常のWeb UIは同じ機能を使へる。
+- [x] SvelteKitのformat、lint、type check、buildと、主要UI狀態のtestを整備する。
 
 ### 4. Google Cloud deploymentと運用（P1: 初回公開必須）
 
-- [ ] Cloud Run service、Artifact Registry、IAM、budget alertをInfrastructure as Codeで定義する。專用staging serviceは初囘構成に必須とせず、Cloud Runのrevisionで事前確認する。minimum instancesを0、maximum instancesを初期値1とし、費用とlatencyを見て調整する。
-- [ ] GitHub ActionsからWorkload Identity FederationでGoogle Cloudへ接續し、長期固定鍵をrepository secretに置かずにdeployする。
-- [ ] PRでRust、SvelteKit、IaC、GitHub Actionsの檢査を行ふ。mainへの統合後、Cloud Runにtrafficを割り當てないcandidate revisionをdeployしてsmoke testを行ひ、承認後にproduction trafficを切り替へる。
-- [ ] SvelteKit靜的buildのfileをRust serverから配信し、Web page・API・MCPを同一originに置く。HTTPS、cache、release切替を設定する。
-- [ ] readiness確認後にtrafficを切り替へ、deploy失敗時に以前のrevisionへ戾せる運用を整備する。
-- [ ] Cloud Monitoringに有效request成功率とlatencyのSLI、SLO、dashboardを設定する。目標は28日閒の成功率99%以上、1萬文字以下のrequestの95%を3秒以內に處理することとし、cold startを含める。sample數を倂記し、sample不足時は達成・未達を斷定しない。
-- [ ] 少量trafficに見合ふalertを設定する。deploy smoke testの失敗と繼續的な5xxを通知し、sampleが少ないrequest率に依存するburn-rate alertは初囘構成では設けない。
-- [ ] Cloud Runの5xx、request latency、instance、resource使用量を觀測し、user textを含まないlog方針を確認する。
-- [ ] deploy、rollback、alert、障礙切分けのrunbookを作成する。
+- [x] Cloud Run service、Artifact Registry、IAM、budget alertをInfrastructure as Codeで定義する。專用staging serviceは初囘構成に必須とせず、Cloud Runのrevisionで事前確認する。minimum instancesを0、maximum instancesを初期値1とし、費用とlatencyを見て調整する。
+- [x] GitHub ActionsからWorkload Identity FederationでGoogle Cloudへ接續し、長期固定鍵をrepository secretに置かずにdeployする。
+- [x] PRでRust、SvelteKit、IaC、GitHub Actionsの檢査を行ふ。mainへの統合後、Cloud Runにtrafficを割り當てないcandidate revisionをdeployしてsmoke testを行ひ、承認後にproduction trafficを切り替へる。
+- [x] SvelteKit靜的buildのfileをRust serverから配信し、Web page・API・MCPを同一originに置く。HTTPS、cache、release切替を設定する。
+- [x] readiness確認後にtrafficを切り替へ、deploy失敗時に以前のrevisionへ戾せる運用を整備する。
+- [x] Cloud Monitoringに有效request成功率とlatencyのSLI、SLO、dashboardを設定する。目標は28日閒の成功率99%以上、1萬文字以下のrequestの95%を3秒以內に處理することとし、cold startを含める。sample數を倂記し、sample不足時は達成・未達を斷定しない。
+- [x] 少量trafficに見合ふalertを設定する。deploy smoke testの失敗と繼續的な5xxを通知し、sampleが少ないrequest率に依存するburn-rate alertは初囘構成では設けない。
+- [x] Cloud Runの5xx、request latency、instance、resource使用量を觀測し、user textを含まないlog方針を確認する。
+- [x] deploy、rollback、alert、障礙切分けのrunbookを作成する。
 
 ### 5. Dependency更新と文書（P1: 初回公開必須）
 
-- [ ] Renovateを設定し、Cargo、npm、GitHub Actions、IaC provider/moduleの更新を檢知する。
-- [ ] lockfileを更新に含め、dependency種別ごとにgroupingと更新頻度を定める。major更新はPRを分け、自動mergeはCI成功と更新範圍が小さいpatch/minorに限定する。
-- [ ] READMEにWeb利用法、MCP接續法、公開endpointの制約、變換の限界、開發・deploy手順を記す。
-- [ ] 旣存のWebAssembly試作に關する說明や手順を整理し、新しいWeb/MCP運用と混同しない狀態にする。
+- [x] Renovateを設定し、Cargo、npm、GitHub Actions、IaC provider/moduleの更新を檢知する。
+- [x] lockfileを更新に含め、dependency種別ごとにgroupingと更新頻度を定める。major更新はPRを分け、自動mergeはCI成功と更新範圍が小さいpatch/minorに限定する。
+- [x] READMEにWeb利用法、MCP接續法、公開endpointの制約、變換の限界、開發・deploy手順を記す。
+- [x] 旣存のWebAssembly試作に關する說明や手順を整理し、新しいWeb/MCP運用と混同しない狀態にする。
 
 ## 完了條件
 
@@ -71,3 +71,9 @@
 - GitHub ActionsがPRのCIと、Google Cloudへの再現可能なCDを行ふ。
 - SLI/SLO、dashboard、alert、rollback手順が利用可能である。
 - Renovateが主要dependencyを監視し、更新PRにCIが適用される。
+
+## Repository外の公開作業
+
+- [ ] Google Cloud projectを用意し、Billing、Terraform state bucket、Terraform applyを實施する。
+- [ ] `GCP_PROJECT_ID`等のGitHub repository variablesと`production` environmentのrequired reviewerを設定する。
+- [ ] 初囘deploy後にWeb page、HTTP MCP client、Monitoring SLO/dashboard/alert、budget通知を實際のprojectで確認する。

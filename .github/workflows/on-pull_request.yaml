@@ -31,7 +31,7 @@ jobs:
         run: npm ci
       - name: 整形とlintを檢査
         working-directory: web
-        run: npm run format:check && npm run lint
+        run: npm run format:check && npm run lint && npm run check
 
   lint-gha:
     permissions:
@@ -44,7 +44,7 @@ jobs:
         ${{ github.event.pull_request.head.repo.fork && 'local' || 'github-pr-review' }}
 
   test-web:
-    name: Test Web
+    name: Test and build Web
     permissions:
       contents: read
     timeout-minutes: 30
@@ -60,30 +60,12 @@ jobs:
           node-version: 26
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - name: Cargo.tomlからRustの版を取得
-        run: |
-          rust_version="$(cargo metadata --no-deps --format-version=1 |
-            jq -er --arg manifest_path "$GITHUB_WORKSPACE/Cargo.toml" \
-              '.packages[] |
-              select(.manifest_path == $manifest_path) |
-              .rust_version')"
-          printf 'RUSTUP_TOOLCHAIN=%s\n' "$rust_version" >> "$GITHUB_ENV"
-      - name: RustとWasm targetをインストール
-        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-unknown-unknown
-      - name: Rustの依存とbuild結果をキャッシュ
-        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
-        with:
-          workspaces: |
-            .
-            web/wasm
-      - name: wasm-packをインストール
-        run: cargo install wasm-pack --version 0.15.1 --locked
       - name: 依存をインストール
         working-directory: web
         run: npm ci
-      - name: Webのtestを實行
+      - name: Webのtestとbuildを實行
         working-directory: web
-        run: npm test
+        run: npm test && npm run test:ui && npm run build
 
   test:
     name: Test
@@ -105,7 +87,7 @@ jobs:
               .rust_version')"
           printf 'RUST_VERSION=%s\n' "$rust_version" >> "$GITHUB_ENV"
       - name: Rustをインストール
-        run: rustup toolchain install "$RUST_VERSION" --profile minimal
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt --component clippy
       - name: Rustの依存とbuild結果をキャッシュ
         uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
       - name: Babashkaをインストール
@@ -115,4 +97,44 @@ jobs:
       - name: 辭書manifestを檢證
         run: bb scripts/verify_dic_manifest.clj
       - name: テストを実行
-        run: cargo +"$RUST_VERSION" test --locked
+        run: |
+          cargo +"$RUST_VERSION" fmt --all -- --check
+          cargo +"$RUST_VERSION" test --workspace --locked
+          cargo +"$RUST_VERSION" clippy --workspace --all-targets --locked -- -D warnings
+
+  validate-infrastructure:
+    name: Validate infrastructure
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    runs-on: ubuntu-26.04
+    steps:
+      - name: コードをチェックアウト
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Terraformをインストール
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.14.3
+          terraform_wrapper: false
+      - name: Terraformの整形を檢査
+        run: terraform fmt -check -recursive infra/terraform
+      - name: Terraformを初期化・validate
+        run: |
+          terraform -chdir=infra/terraform init -backend=false -input=false
+          terraform -chdir=infra/terraform validate
+
+  build-container:
+    name: Build Cloud Run container
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    runs-on: ubuntu-26.04
+    steps:
+      - name: コードをチェックアウト
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Docker imageをbuild
+        run: docker build --tag segzify:pull-request .

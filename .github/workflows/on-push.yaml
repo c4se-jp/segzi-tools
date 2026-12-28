@@ -1,0 +1,190 @@
+name: deploy Cloud Run
+
+"on":
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-segzify-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+  GCP_REGION: ${{ vars.GCP_REGION || 'asia-northeast1' }}
+  GCP_WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+  GCP_DEPLOY_SERVICE_ACCOUNT: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+  SERVICE_NAME: segzify
+
+jobs:
+  deploy-candidate:
+    name: Build and smoke-test candidate
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 45
+    runs-on: ubuntu-26.04
+    outputs:
+      candidate_url: ${{ steps.deploy.outputs.candidate_url }}
+      previous_revision: ${{ steps.previous.outputs.revision }}
+    steps:
+      - name: コードをチェックアウト
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Google CloudへWorkload Identity Federationで認證
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ env.GCP_WIF_PROVIDER }}
+          service_account: ${{ env.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: gcloudを設定
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+        with:
+          project_id: ${{ env.GCP_PROJECT_ID }}
+
+      - name: Artifact RegistryへDocker認證
+        env:
+          GCP_REGION: ${{ env.GCP_REGION }}
+          GCP_PROJECT_ID: ${{ env.GCP_PROJECT_ID }}
+        run: gcloud auth configure-docker "${GCP_REGION}-docker.pkg.dev" --quiet
+
+      - name: 以前のproduction revisionを記錄
+        id: previous
+        run: |
+          revision="$(gcloud run services describe "$SERVICE_NAME" \
+            --project "$GCP_PROJECT_ID" \
+            --region "$GCP_REGION" \
+            --format=json |
+            jq -r '[.status.traffic[] | select((.percent // 0) > 0)] |
+              max_by(.percent).revisionName // empty')"
+          printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"
+
+      - name: Docker imageをbuild・push
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          image="${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/segzify/server:${GITHUB_SHA}"
+          docker build --pull --tag "$image" .
+          docker push "$image"
+          printf 'IMAGE_URI=%s\n' "$image" >> "$GITHUB_ENV"
+
+      - name: candidate revisionをdeploy
+        id: deploy
+        run: |
+          gcloud run deploy "$SERVICE_NAME" \
+            --project "$GCP_PROJECT_ID" \
+            --region "$GCP_REGION" \
+            --image "$IMAGE_URI" \
+            --port 8080 \
+            --service-account "segzify-runtime@${GCP_PROJECT_ID}.iam.gserviceaccount.com" \
+            --cpu 1 \
+            --memory 1Gi \
+            --concurrency 80 \
+            --min 0 \
+            --max 1 \
+            --timeout 60s \
+            --ingress all \
+            --set-env-vars STATIC_DIR=/app/static \
+            --no-traffic \
+            --tag candidate \
+            --quiet
+
+          candidate_url="$(gcloud run services describe "$SERVICE_NAME" \
+            --project "$GCP_PROJECT_ID" \
+            --region "$GCP_REGION" \
+            --format=json |
+            jq -er '.status.traffic[] | select(.tag == "candidate") | .url')"
+          printf 'candidate_url=%s\n' "$candidate_url" >> "$GITHUB_OUTPUT"
+
+      - name: candidateのhealth・Web・APIをsmoke test
+        env:
+          CANDIDATE_URL: ${{ steps.deploy.outputs.candidate_url }}
+        run: |
+          curl --fail --silent --show-error --retry 10 --retry-connrefused \
+            --retry-all-errors --retry-delay 4 --max-time 15 \
+            "$CANDIDATE_URL/healthz"
+          curl --fail --silent --show-error --retry 10 --retry-connrefused \
+            --retry-all-errors --retry-delay 4 --max-time 15 \
+            "$CANDIDATE_URL/readyz"
+          curl --fail --silent --show-error --retry 10 --retry-connrefused \
+            --retry-all-errors --retry-delay 4 --max-time 15 \
+            "$CANDIDATE_URL/" | rg -q '文章を、正字・正かなづかひへ'
+          response="$(curl --fail --silent --show-error \
+            -H 'content-type: application/json' \
+            -d '{"text":"国語を学ぶ"}' \
+            "$CANDIDATE_URL/api/convert")"
+          jq -e '.result == "國語を學ぶ" and (.report | type == "object")' \
+            <<< "$response" >/dev/null
+          mcp_init='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"deploy-smoke","version":"1.0"}}}'
+          mcp_response="$(curl --fail --silent --show-error --max-time 15 \
+            -H 'content-type: application/json' \
+            -H 'accept: application/json, text/event-stream' \
+            -d "$mcp_init" \
+            "$CANDIDATE_URL/mcp")"
+          jq -e '.result.protocolVersion == "2025-11-25"' \
+            <<< "$mcp_response" >/dev/null
+          tool_list='{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
+          mcp_tools="$(curl --fail --silent --show-error --max-time 15 \
+            -H 'content-type: application/json' \
+            -H 'accept: application/json, text/event-stream' \
+            -H 'mcp-protocol-version: 2025-11-25' \
+            -d "$tool_list" \
+            "$CANDIDATE_URL/mcp")"
+          jq -e '.result.tools | any(.[]; .name == "convert_japanese_orthography")' \
+            <<< "$mcp_tools" >/dev/null
+          mcp_call='{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"convert_japanese_orthography","arguments":{"text":"国語を学ぶ"}}}'
+          mcp_result="$(curl --fail --silent --show-error --max-time 15 \
+            -H 'content-type: application/json' \
+            -H 'accept: application/json, text/event-stream' \
+            -H 'mcp-protocol-version: 2025-11-25' \
+            -d "$mcp_call" \
+            "$CANDIDATE_URL/mcp")"
+          jq -e '.result.isError != true and ([.result.content[].text] | any(contains("國語を學ぶ")))' \
+            <<< "$mcp_result" >/dev/null
+
+  promote:
+    name: Promote candidate to production
+    needs: deploy-candidate
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 10
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Google CloudへWorkload Identity Federationで認證
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ env.GCP_WIF_PROVIDER }}
+          service_account: ${{ env.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: gcloudを設定
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+        with:
+          project_id: ${{ env.GCP_PROJECT_ID }}
+
+      - name: production trafficをcandidateへ切替
+        id: promote
+        run: |
+          gcloud run services update-traffic "$SERVICE_NAME" \
+            --project "$GCP_PROJECT_ID" \
+            --region "$GCP_REGION" \
+            --to-tags candidate=100 \
+            --quiet
+
+      - name: 切替失敗時に以前のrevisionへrollback
+        if: failure() && needs.deploy-candidate.outputs.previous_revision != ''
+        env:
+          PREVIOUS_REVISION: ${{ needs.deploy-candidate.outputs.previous_revision }}
+        run: |
+          gcloud run services update-traffic "$SERVICE_NAME" \
+            --project "$GCP_PROJECT_ID" \
+            --region "$GCP_REGION" \
+            --to-revisions "${PREVIOUS_REVISION}=100" \
+            --quiet
