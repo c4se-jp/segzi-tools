@@ -31,11 +31,21 @@ STATE_BUCKET="${PROJECT_ID}-segzify-tofu-state"
 gcloud auth application-default login
 gcloud auth application-default set-quota-project "$PROJECT_ID"
 gcloud services enable storage.googleapis.com --project "$PROJECT_ID"
-# bucketが存在しない場合だけ作成する
+gcloud storage buckets describe "gs://${STATE_BUCKET}"
+```
+
+bucketが存在する場合はprojectとlocationを確認し、次のcreate commandは實行せずversioning設定へ進みます。`describe`が`NOT_FOUND`を返す場合だけbucketを作成します。
+
+```sh
 gcloud storage buckets create "gs://${STATE_BUCKET}" \
   --project "$PROJECT_ID" \
   --location "$REGION" \
   --uniform-bucket-level-access
+```
+
+新規作成・既存bucketのどちらもversioningを有効にします。
+
+```sh
 gcloud storage buckets update "gs://${STATE_BUCKET}" --versioning
 ```
 
