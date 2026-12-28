@@ -18,7 +18,7 @@ Web pageだけをCloud Storageへ分離しても、APIとMCPのためCloud Run�
 
 ## 初囘bootstrap
 
-Google Cloud projectでbillingを有效にし、OpenTofuを實行するGoogle identityにCloud Run、Artifact Registry、IAM、Cloud Monitoringを設定できる權限を付與します。費用警吿もOpenTofuで作る場合は、billing budgetを作成できる權限も必要です。Application Default Credentialsにはquota projectを設定するため、Google identityにはproject上の`serviceusage.services.use`權限（通常`roles/serviceusage.serviceUsageConsumer`）も必要です。
+Google Cloud projectでbillingを有效にし、OpenTofuを實行するGoogle identityにCloud Run、Artifact Registry、IAM、Cloud Monitoringを設定できる權限を付與します。費用警吿もOpenTofuで作る場合は、billing budgetを作成できる權限も必要です。Google providerは`user_project_override`と`billing_project`でquota projectを対象projectに指定し、Application Default Credentialsにも同じprojectを設定します。そのためGoogle identityにはproject上の`serviceusage.services.use`權限（通常`roles/serviceusage.serviceUsageConsumer`）が必要です。
 
 OpenTofu state用のGCS bucketを一度作成します。bucket名は全世界で一意でなければならず、既存bucketがあればproject・locationを確認して再利用します。既存stateを削除・上書きしないでください。
 
