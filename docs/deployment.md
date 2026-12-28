@@ -18,9 +18,9 @@ Web pageだけをCloud Storageへ分離しても、APIとMCPのためCloud Run�
 
 ## 初囘bootstrap
 
-Google Cloud projectでbillingを有效にし、OpenTofuを實行するGoogle identityにCloud Run、Artifact Registry、IAM、Cloud Monitoringを設定できる權限を付與します。費用警吿もOpenTofuで作る場合は、billing budgetを作成できる權限も必要です。
+Google Cloud projectでbillingを有效にし、OpenTofuを實行するGoogle identityにCloud Run、Artifact Registry、IAM、Cloud Monitoringを設定できる權限を付與します。費用警吿もOpenTofuで作る場合は、billing budgetを作成できる權限も必要です。Application Default Credentialsにはquota projectを設定するため、Google identityにはproject上の`serviceusage.services.use`權限（通常`roles/serviceusage.serviceUsageConsumer`）も必要です。
 
-OpenTofu state用のGCS bucketを一度作成します。bucket名はproject內で一意にしてください。
+OpenTofu state用のGCS bucketを一度作成します。bucket名は全世界で一意でなければならず、既存bucketがあればproject・locationを確認して再利用します。既存stateを削除・上書きしないでください。
 
 ```sh
 export CLOUDSDK_ACTIVE_CONFIG_NAME="c4se"
@@ -29,6 +29,9 @@ REGION="$(gcloud config get-value compute/region)"
 STATE_BUCKET="${PROJECT_ID}-segzify-tofu-state"
 
 gcloud auth application-default login
+gcloud auth application-default set-quota-project "$PROJECT_ID"
+gcloud services enable storage.googleapis.com --project "$PROJECT_ID"
+# bucketが存在しない場合だけ作成する
 gcloud storage buckets create "gs://${STATE_BUCKET}" \
   --project "$PROJECT_ID" \
   --location "$REGION" \
@@ -67,7 +70,9 @@ tofu -chdir=infra/tofu output -raw deploy_service_account
 - `GCP_WIF_PROVIDER`: `workload_identity_provider` output
 - `GCP_DEPLOY_SERVICE_ACCOUNT`: `deploy_service_account` output
 
-GitHub repository settingsで`production` environmentを作り、required reviewerを設定してください。Workload Identity Providerは`c4se-jp/segzi-tools`の`main` branchだけを許可します。長期credentialやservice account keyはGitHubへ保存しません。
+OpenTofuは既存poolとの衝突を避けるため、segzify専用の`segzify-github-actions` Workload Identity Poolを作成します。providerは`c4se-jp/segzi-tools`の`main` branchだけを許可します。
+
+GitHub repository settingsで`production` environmentを作り、required reviewerを設定してください。長期credentialやservice account keyはGitHubへ保存しません。
 
 ## Deployとrollback
 

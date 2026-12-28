@@ -58,8 +58,8 @@ resource "google_service_account_iam_member" "deploy_runtime_identity" {
 
 resource "google_iam_workload_identity_pool" "github" {
   project                   = var.project_id
-  workload_identity_pool_id = "github-actions"
-  display_name              = "GitHub Actions"
+  workload_identity_pool_id = "segzify-github-actions"
+  display_name              = "segzify GitHub Actions"
   description               = "OIDC identities for c4se-jp/segzi-tools"
   disabled                  = false
 
