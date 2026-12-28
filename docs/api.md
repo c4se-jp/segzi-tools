@@ -10,7 +10,7 @@ Web APIとMCP toolは、同じRust變換engineを呼び出す。request本文や
 {"text":"国語を学ぶ"}
 ```
 
-成功時はHTTP 200で、`result`に變換結果、`report`に確認候補を返す。
+成功時はHTTP 200で、`result`に變換結果、`report`に確認候補を返す。
 
 ```json
 {
@@ -23,11 +23,11 @@ Web APIとMCP toolは、同じRust變換engineを呼び出す。request本文や
 }
 ```
 
-入力はUnicode code pointで10,000文字まで、request bodyは128 KiBまで。APIとMCP toolを合わせ、Cloud Run instanceごとに一分120 requestまで受け付ける。
+入力はUnicode code pointで10,000文字まで、request bodyは128 KiBまで。APIとMCP toolを合はせ、Cloud Run instanceごとに一分120 requestまで受け付ける。
 
 | HTTP status | 意味 | body |
 | --- | --- | --- |
-| 200 | 變換成功 | `result`と`report` |
+| 200 | 變換成功 | `result`と`report` |
 | 400 | JSONが不正 | `{"error":"…"}` |
 | 413 | bodyが128 KiBを超過、または入力が10,000文字を超過 | `{"error":"…"}` |
 | 415 | `Content-Type`がJSONでない | `{"error":"…"}` |
@@ -35,7 +35,7 @@ Web APIとMCP toolは、同じRust變換engineを呼び出す。request本文や
 
 ## MCP Streamable HTTP
 
-`/mcp`でMCP Streamable HTTPを提供する。`convert_japanese_orthography` toolは`text`を受け取り、變換結果と`report`を返す。10,000文字超過とrate limitはtool errorとして返る。詳細は[server構成の決定](adr-0003-server-stack.md)を參照。
+`/mcp`でMCP Streamable HTTPを提供する。`convert_japanese_orthography` toolは`text`を受け取り、變換結果と`report`を返す。10,000文字超過とrate limitはtool errorとして返る。詳細は[server構成の決定](adr-0003-server-stack.md)を參照。
 
 ## Health endpoints
 

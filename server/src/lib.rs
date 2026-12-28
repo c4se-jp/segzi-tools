@@ -298,8 +298,6 @@ impl ServerHandler for McpServer {
 
 #[cfg(test)]
 mod tests {
-    use std::process::{Command, Stdio};
-
     use axum::{body::Body, http::Request as HttpRequest};
     use segzify::Converter;
     use tower::ServiceExt;
@@ -317,35 +315,12 @@ mod tests {
 
     #[tokio::test]
     async fn converts_through_http_api() {
-        let test_executable = std::env::current_exe().expect("test executable path");
-        let executable_dir = test_executable
-            .parent()
-            .and_then(std::path::Path::parent)
-            .expect("debug or release directory");
-        let cli_path = executable_dir.join(format!("segzify{}", std::env::consts::EXE_SUFFIX));
-        let mut cli = Command::new(cli_path)
-            .args(["--report", "none"])
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
-            .expect("CLI executable exists beside workspace test binaries");
-        use std::io::Write;
-        cli.stdin
-            .take()
-            .expect("CLI stdin")
-            .write_all("国語を学ぶ".as_bytes())
-            .expect("write CLI input");
-        let cli = cli.wait_with_output().expect("CLI process completes");
-        assert!(
-            cli.status.success(),
-            "{}",
-            String::from_utf8_lossy(&cli.stderr)
-        );
-        let cli_output = String::from_utf8(cli.stdout)
-            .expect("CLI output is UTF-8")
-            .trim_end()
-            .to_owned();
+        // The CLI and server both call Converter::convert; compare the HTTP
+        // response with that shared engine without relying on Cargo's binary path.
+        let engine_output = Converter::embedded()
+            .expect("converter initializes")
+            .convert("国語を学ぶ")
+            .0;
 
         let response = test_app()
             .oneshot(
@@ -361,7 +336,7 @@ mod tests {
             .await
             .unwrap();
         let value: serde_json::Value = serde_json::from_slice(&body).unwrap();
-        assert_eq!(value["result"], cli_output);
+        assert_eq!(value["result"], engine_output);
         assert_eq!(value["result"], "國語を學ぶ");
         assert!(value["report"].is_object());
     }

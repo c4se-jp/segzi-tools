@@ -19,13 +19,13 @@
 
 ### 1. 要件・技術調査（P0: 實裝着手前）
 
-- [x] 變換APIの契約を定める。入力、出力、旣存reportの扱ひ、error形式、文字數上限、HTTP statusを明文化する。[API仕様](docs/api.md)
+- [x] 變換APIの契約を定める。入力、出力、旣存reportの扱ひ、error形式、文字數上限、HTTP statusを明文化する。[API仕樣](docs/api.md)
 - [x] h5iを小さなspikeで評價する。HTTP transportとMCP protocol、Rustとの統合、竝行request、error handling、logging、dependencyの保守狀況を確認する。採用しない場合は理由と代替案を記錄する。[技術決定](docs/adr-0003-server-stack.md)。crates.ioにpackageがなく、公開Git sourceのAxum featureもworkspace manifestの解決に失敗したため採用しない。
-- [x] WebMCPの一次資料を調査し、Chromeの對應狀況、API/permission要件、利用できるMCP toolの公開方法、未對應browserでの擧動を記錄する。WebMCPは對應browserでのみ登録し、それ以外では通常UIを提供する。
+- [x] WebMCPの一次資料を調査し、Chromeの對應狀況、API/permission要件、利用できるMCP toolの公開方法、未對應browserでの擧動を記錄する。WebMCPは對應browserでのみ登錄し、それ以外では通常UIを提供する。
 - [x] 一人利用・少量trafficを想定し、Cloud Run一service構成とCloud Storage/CDN構成の費用を公式pricingとquotaで比較する。run.appのHTTPS endpointで開始し、custom domainが必要になった場合はdomain mapping等の費用と制約を比較する。[費用方針と一次資料](docs/deployment.md#費用とquotaの考へ方)
 - [x] SLIの計測元、4xx/5xxの分類、latencyの計測境界、SLOの通知條件を決める。[SLI/SLO](docs/operations.md)
 
-### 2. RepositoryとRust serverの基盤（P1: 初回公開必須）
+### 2. RepositoryとRust serverの基盤（P1: 初囘公開必須）
 
 - [x] Wasmを使ったWeb實裝を撤去し、Rust CLIと變換engineを維持したまま、SvelteKit appとRust serverの新しいdirectory/crate構成を作る。CLIと變換engineの旣存契約を壞さない境界を定める。
 - [x] Rust HTTP serverを作り、health/readiness endpoint、graceful shutdown、設定値、構造化logを整備する。
@@ -34,7 +34,7 @@
 - [x] MCP endpointを認證なしで公開する前提に合はせ、rate limitまたは同等の濫用抑制、最大入力長、接續・request timeoutを設定する。
 - [x] Rust unit/integration testsで、變換結果、report、MCP protocol、error、境界値、同時requestを確認する。
 
-### 3. Web pageとDesign System（P1: 初回公開必須）
+### 3. Web pageとDesign System（P1: 初囘公開必須）
 
 - [x] SvelteKit projectを新規に作り、靜的配信に適したbuild/deployment設定を行ふ。
 - [x] Material Design 3を視覺・interactionの基準として採用し、色、typography、spacing、focus、form、button、responsive layoutを定義する。
@@ -44,7 +44,7 @@
 - [x] （P2）WebMCPの調査結果が採用に足る場合、對應browserで變換toolを公開する。WebMCP未對應時も通常のWeb UIは同じ機能を使へる。
 - [x] SvelteKitのformat、lint、type check、buildと、主要UI狀態のtestを整備する。
 
-### 4. Google Cloud deploymentと運用（P1: 初回公開必須）
+### 4. Google Cloud deploymentと運用（P1: 初囘公開必須）
 
 - [x] Cloud Run service、Artifact Registry、IAM、budget alertをInfrastructure as Codeで定義する。專用staging serviceは初囘構成に必須とせず、Cloud Runのrevisionで事前確認する。minimum instancesを0、maximum instancesを初期値1とし、費用とlatencyを見て調整する。
 - [x] GitHub ActionsからWorkload Identity FederationでGoogle Cloudへ接續し、長期固定鍵をrepository secretに置かずにdeployする。
@@ -56,7 +56,7 @@
 - [x] Cloud Runの5xx、request latency、instance、resource使用量を觀測し、user textを含まないlog方針を確認する。
 - [x] deploy、rollback、alert、障礙切分けのrunbookを作成する。
 
-### 5. Dependency更新と文書（P1: 初回公開必須）
+### 5. Dependency更新と文書（P1: 初囘公開必須）
 
 - [x] Renovateを設定し、Cargo、npm、GitHub Actions、IaC provider/moduleの更新を檢知する。
 - [x] lockfileを更新に含め、dependency種別ごとにgroupingと更新頻度を定める。major更新はPRを分け、自動mergeはCI成功と更新範圍が小さいpatch/minorに限定する。

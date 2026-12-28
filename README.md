@@ -8,7 +8,7 @@
 
 `segzify` は日本語の文章を正字・正かなづかひへ變換するcommand-line toolです。辭書は實行fileに埋込まれるため、導入後に別途の辭書dataは要りません。
 
-登錄された動詞は活用形も正規化します。「思います → 思ひます」「植える → 植ゑる」などを扱ひ、音便は保存します。對象範圍とdataの保守方法は[動詞の活用と正かなづかひ](docs/verb-kana.md)を參照してください。
+登錄された動詞は活用形も正規化します。「`思います` → `思ひます`」「`植える` → `植ゑる`」などを扱ひ、音便は保存します。對象範圍とdataの保守方法は[動詞の活用と正かなづかひ](docs/verb-kana.md)を參照してください。
 
 變換の順序、語境界の扱ひ、報吿と限界は[正字・正かなづかひ變換のalgorithm](docs/conversion-algorithm.md)を參照してください。
 
@@ -30,7 +30,7 @@ source packageに含めるfilesとrelease版實行fileの容量を測定する�
 
 ### 使用法
 
-標準入力から讀み、變換結果を標準出力へ書きます。reportは既定では出力せず、`--report text` 又は `--report json` を指定すると標準errorへ書きます。
+標準入力から讀み、變換結果を標準出力へ書きます。reportは旣定では出力せず、`--report text` 又は `--report json` を指定すると標準errorへ書きます。
 
 ```sh
 printf '国語を学ぶ\n' | segzify
@@ -58,11 +58,11 @@ Viteの開發serverが `/api` requestをRust serverへproxyします。Rust serv
 
 本番用static fileは `cd web && npm run build` で作成します。Docker imageにstatic fileとRust serverを同梱し、同一originの ` / `、`/api/convert`、`/mcp` として配信します。Google Cloudへの初囘bootstrapとdeployは[deploy手順](docs/deployment.md)を參照してください。
 
-MCP Streamable HTTP endpointは `/mcp` です。`convert_japanese_orthography` toolは `text` を受け取り、變換結果とreportを返します。認證・認可は設けてゐません。入力は最大10,000文字、request bodyは最大128 KiBで、變換requestは一instanceあたり毎分120件までです。
+MCP Streamable HTTP endpointは `/mcp` です。`convert_japanese_orthography` toolは `text` を受け取り、變換結果とreportを返します。認證・認可は設けてゐません。入力は最大10,000文字、request bodyは最大128 KiBで、變換requestは一instanceあたり每分120件までです。
 
-APIとerror statusの詳細は[HTTP API仕様](docs/api.md)を參照してください。
+APIとerror statusの詳細は[HTTP API仕樣](docs/api.md)を參照してください。
 
-ChromeがWebMCP APIを提供する場合、pageは同じ變換機能をbrowser toolとして登録します。APIがないbrowserでは通常のWeb UIを使へます。WebMCPはsecure contextを要する試驗的なbrowser機能で、Chromeでの提供狀況に依存します。
+ChromeがWebMCP APIを提供する場合、pageは同じ變換機能をbrowser toolとして登錄します。APIがないbrowserでは通常のWeb UIを使へます。WebMCPはsecure contextを要する試驗的なbrowser機能で、Chromeでの提供狀況に依存します。
 
 變換結果は必ずしも正確ではありません。reportも誤變換や未變換を網羅しないため、原文と照合してください。
 
