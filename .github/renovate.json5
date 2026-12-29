@@ -8,16 +8,55 @@
   schedule: "after 10am and before 7pm every weekday",
   timezone: "Asia/Tokyo",
 
-  // 通常のpatch releaseに對するPRは作成しない。脆弱性alertはRenovateが別に扱ひ、以下で有效のままとする。
   packageRules: [
     {
-      description: "Ignore non-security patch updates",
-      enabled: false,
-      matchUpdateTypes: ["patch"],
+      description: "Group and automerge tested non-major Cargo updates",
+      matchManagers: ["cargo"],
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "Cargo minor and patch updates",
+      automerge: true,
+    },
+    {
+      description: "Group and automerge tested non-major npm updates",
+      matchManagers: ["npm"],
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "npm minor and patch updates",
+      automerge: true,
+    },
+    {
+      description: "Group and automerge tested non-major GitHub Actions updates",
+      matchManagers: ["github-actions"],
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "GitHub Actions minor and patch updates",
+      automerge: true,
+    },
+    {
+      // Renovate's `terraform` manager covers .tf and .terraform.lock.hcl files for OpenTofu.
+      description: "Group and automerge tested non-major OpenTofu provider updates",
+      matchManagers: ["terraform"],
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "OpenTofu provider minor and patch updates",
+      automerge: true,
+    },
+    {
+      description: "Group and automerge tested non-major OpenTofu CLI updates",
+      matchManagers: ["custom.regex"],
+      matchPackageNames: ["opentofu/opentofu"],
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "OpenTofu CLI minor and patch updates",
+      automerge: true,
     },
   ],
 
   customManagers: [
+    {
+      customType: "regex",
+      datasourceTemplate: "github-releases",
+      depNameTemplate: "opentofu/opentofu",
+      managerFilePatterns: ["/\\.opentofu-version$/"],
+      matchStrings: ["(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      versioningTemplate: "semver",
+    },
     {
       customType: "regex",
       datasourceTemplate: "github-releases",
@@ -31,7 +70,7 @@
     },
   ],
 
-  // GitHub AdvisoryとOSVの兩方を用ゐ、通常のpatch更新を無效にしてもsecurity fixを作成する。
+  // GitHub AdvisoryとOSVの兩方からsecurity updateを作成する。
   osvVulnerabilityAlerts: true,
   vulnerabilityAlerts: {
     labels: ["dependencies", "security"],

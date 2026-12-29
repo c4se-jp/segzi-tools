@@ -1,0 +1,12 @@
+.git
+.github
+.gitignore
+.terraform
+infra/terraform/.terraform
+target
+web/node_modules
+web/.svelte-kit
+web/build
+web/dist
+web/pkg
+web/wasm/target
