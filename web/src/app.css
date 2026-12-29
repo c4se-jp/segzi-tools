@@ -323,11 +323,6 @@ textarea::placeholder {
   padding: clamp(1rem, 3vw, 1.5rem);
 }
 
-.mcp-card h2 {
-  margin: 0;
-  font-size: 1.1rem;
-}
-
 .mcp-help,
 .mcp-details {
   color: var(--md-sys-color-on-surface-variant);
