@@ -81,6 +81,8 @@ resource "google_monitoring_alert_policy" "persistent_5xx" {
     }
   }
 
+  depends_on = [google_monitoring_notification_channel.email]
+
   notification_channels = var.alert_email == "" ? [] : [google_monitoring_notification_channel.email[0].name]
   alert_strategy {
     auto_close = "1800s"

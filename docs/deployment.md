@@ -66,6 +66,8 @@ tofu -chdir=infra/tofu apply \
 
 `billing_account_id`と`alert_email`は任意です。billing currencyと警吿金額は自身のbilling accountに合はせてください。Billing budgetは支出を止めるhard capではなく、閾値の通知です。budget resourceを作らない場合は、その二つのvariableを省略できます。
 
+`alert_email`で通知先を一度作成した後に、この値を省略または空にすると、OpenTofuは通知先とalert policyの設定を解除します。通知先を維持する場合は、以後のplan・applyでも同じ値を指定してください。
+
 初囘apply時のCloud Run serviceはGoogleのhello containerで作られます。GitHub ActionsのWorkload Identity Federationを設定してmainへ統合すると、candidate revisionのhealth・Web・APIを檢査してからproductionへ切り替へます。
 
 OpenTofu outputsから、GitHub repository variablesに次を設定します。
