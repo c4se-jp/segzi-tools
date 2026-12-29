@@ -56,7 +56,7 @@ npm run dev
 
 Viteの開發serverが `/api` requestをRust serverへproxyします。Rust serverが未起動なら、Web pageは表示できますが變換requestは失敗します。
 
-本番用static fileは `cd web && npm run build` で作成します。Docker imageにstatic fileとRust serverを同梱し、同一originの ` / `、`/api/convert`、`/mcp` として配信します。Google Cloudへの初囘bootstrapとdeployは[deploy手順](docs/deployment.md)を參照してください。
+本番用static fileは `cd web && npm run build` で作成します。Docker imageにstatic fileとRust serverを同梱し、同一originの `/`、`/api/convert`、`/mcp` として配信します。Google Cloudへの初囘bootstrapとdeployは[deploy手順](docs/deployment.md)を參照してください。
 
 MCP Streamable HTTP endpointは `/mcp` です。`convert_japanese_orthography` toolは `text` を受け取り、變換結果とreportを返します。認證・認可は設けてゐません。入力は最大10,000文字、request bodyは最大128 KiBで、變換requestは一instanceあたり每分120件までです。
 

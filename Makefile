@@ -6,7 +6,7 @@ help:
 
 .PHONY: format
 format: format-clj format-gha format-rust format-web ## format
-	npx prettier -w .
+	npx @biomejs/biome format --write
 .PHONY: format-clj
 format-clj:
 	cljstyle fix

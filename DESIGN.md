@@ -16,20 +16,20 @@
 
 `web/src/app.css`をtokenの正本とする。Material 3のsystem roleに合はせ、色をcomponentへ直接書かず、CSS custom propertyで參照する。
 
-| Token | Value | Usage |
-| --- | --- | --- |
-| `--md-sys-color-primary` | `#4b5d7a` | 主button、brand |
-| `--md-sys-color-primary-hover` | `#394a66` | hover中の主button |
-| `--md-sys-color-on-primary` | `#ffffff` | primary surface上の文字 |
-| `--md-sys-color-on-surface` | `#1b1b21` | 標準文字 |
-| `--md-sys-color-primary-container` | `#d7e2ff` | candidate count、補助强調 |
-| `--md-sys-color-surface` | `#f7f7fa` | page background |
-| `--md-sys-color-surface-container` | `#eeedf2` | 結果・report surface |
-| `--md-sys-color-surface-container-lowest` | `#ffffff` | textareaとcard |
-| `--md-sys-color-outline` | `#777780` | 入力field border |
-| `--md-sys-color-focus` | `#7289b0` | keyboard focus indicator |
-| `--md-sys-color-success` | `#56835b` | privacy status indicator |
-| `--md-sys-color-error` | `#b3261e` | errorと入力上限 |
+| Token                                     | Value     | Usage                     |
+| ----------------------------------------- | --------- | ------------------------- |
+| `--md-sys-color-primary`                  | `#4b5d7a` | 主button、brand           |
+| `--md-sys-color-primary-hover`            | `#394a66` | hover中の主button         |
+| `--md-sys-color-on-primary`               | `#ffffff` | primary surface上の文字   |
+| `--md-sys-color-on-surface`               | `#1b1b21` | 標準文字                  |
+| `--md-sys-color-primary-container`        | `#d7e2ff` | candidate count、補助强調 |
+| `--md-sys-color-surface`                  | `#f7f7fa` | page background           |
+| `--md-sys-color-surface-container`        | `#eeedf2` | 結果・report surface      |
+| `--md-sys-color-surface-container-lowest` | `#ffffff` | textareaとcard            |
+| `--md-sys-color-outline`                  | `#777780` | 入力field border          |
+| `--md-sys-color-focus`                    | `#7289b0` | keyboard focus indicator  |
+| `--md-sys-color-success`                  | `#56835b` | privacy status indicator  |
+| `--md-sys-color-error`                    | `#b3261e` | errorと入力上限           |
 
 Shapeはsmall `8px`、medium `14px`、large `20px`、full pillを使ふ。Spacingは4px刻みを基本とし、component內部は8/12/16px、section閒は24/32/48pxを使ふ。日本語fallback font stackはOS標準を使ひ、外部fontをdownloadしない。
 

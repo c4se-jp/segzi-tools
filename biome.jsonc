@@ -1,0 +1,9 @@
+{
+  "files": {
+    "includes": ["!web/"]
+  },
+  "formatter": {
+    "lineWidth": 120,
+    "useEditorconfig": true
+  }
+}
