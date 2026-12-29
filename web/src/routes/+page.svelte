@@ -198,6 +198,20 @@
       </section>
     {/if}
 
+    <section class="report-card mcp-card" aria-labelledby="mcp-title">
+      <div class="report-heading">
+        <div>
+          <p class="eyebrow">外部 clientとの連攜</p>
+          <h2 id="mcp-title">MCP clientへの登錄</h2>
+        </div>
+      </div>
+      <p class="mcp-help">clientのMCP設定でserverを追加し、接續方式にStreamable HTTPを選んで次のURLを登錄してください。</p>
+      <code class="mcp-endpoint">https://segzify.c4se.jp/mcp</code>
+      <p class="mcp-details">
+        表示名は「segzify」。認證・認可は不要です。登錄後は <code>convert_japanese_orthography</code> toolに文章を渡して變換できます。
+      </p>
+    </section>
+
     <p class="footer-note">入力文は通信中のみserverで處理します。變換結果の正しさを保証するものではありません。</p>
   </main>
 </div>
