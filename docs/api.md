@@ -39,5 +39,5 @@ Web APIとMCP toolは、同じRust變換engineを呼び出す。request本文や
 
 ## Health endpoints
 
-- `GET /healthz`: processがrequestを受け付けられるとHTTP 200 `ok`を返す。
-- `GET /readyz`: Converterの初期化を終へ、trafficを受け付けるとHTTP 200 `ok`を返す。
+- `GET /health`: processがrequestを受け付けられるとHTTP 200 `ok`を返す。
+- `GET /ready`: Converterの初期化を終へ、trafficを受け付けるとHTTP 200 `ok`を返す。

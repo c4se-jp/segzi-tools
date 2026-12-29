@@ -88,7 +88,7 @@ GitHub repository settingsで`production` environmentを作り、required review
 
 ## Deployとrollback
 
-mainへのpushでGitHub ActionsがDocker imageをbuildし、SHA tagでArtifact Registryへpushします。新しいCloud Run revisionはproduction trafficなしで起動し、`/healthz`、`/readyz`、Web page、`/api/convert`、MCP initialize・tool list・tool callをsmoke testします。production environmentの承認後にcandidateへtrafficを移します。
+mainへのpushでGitHub ActionsがDocker imageをbuildし、SHA tagでArtifact Registryへpushします。新しいCloud Run revisionはproduction trafficなしで起動し、`/health`、`/ready`、Web page、`/api/convert`、MCP initialize・tool list・tool callをsmoke testします。production environmentの承認後にcandidateへtrafficを移します。
 
 promotion jobが失敗した場合は、前のrevisionへ自動でtrafficを戾します。手動で戾す場合は次を使ひます。
 
