@@ -101,7 +101,7 @@ pub fn app(state: AppState, static_dir: impl AsRef<Path>) -> Router {
     let mcp = mcp_service(state.clone());
     let static_dir = static_dir.as_ref();
     Router::new()
-        .route("/healthz", get(health))
+        .route("/health", get(health))
         .route("/readyz", get(ready))
         .route("/api/convert", post(convert).with_state(state))
         .route_service("/mcp", mcp)
@@ -311,6 +311,21 @@ mod tests {
             )),
             "/missing-static-directory",
         )
+    }
+
+    #[tokio::test]
+    async fn serves_health_and_readiness_endpoints() {
+        for path in ["/health", "/readyz"] {
+            let response = test_app()
+                .oneshot(HttpRequest::get(path).body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(response.status(), StatusCode::OK, "{path}");
+            let body = to_bytes(response.into_body(), MAX_BODY_BYTES)
+                .await
+                .unwrap();
+            assert_eq!(body, "ok", "{path}");
+        }
     }
 
     #[tokio::test]

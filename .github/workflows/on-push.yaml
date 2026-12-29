@@ -108,7 +108,7 @@ jobs:
         run: |
           curl --fail --silent --show-error --retry 10 --retry-connrefused \
             --retry-all-errors --retry-delay 4 --max-time 15 \
-            "$CANDIDATE_URL/healthz"
+            "$CANDIDATE_URL/health"
           curl --fail --silent --show-error --retry 10 --retry-connrefused \
             --retry-all-errors --retry-delay 4 --max-time 15 \
             "$CANDIDATE_URL/readyz"
