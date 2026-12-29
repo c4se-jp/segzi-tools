@@ -206,7 +206,7 @@
         </div>
       </div>
       <p class="mcp-help">clientのMCP設定でserverを追加し、接續方式にStreamable HTTPを選んで次のURLを登錄してください。</p>
-      <code class="mcp-endpoint">https://segzify-x4pcaf5b2q-an.a.run.app/mcp</code>
+      <code class="mcp-endpoint">https://segzify.c4se.jp/mcp</code>
       <p class="mcp-details">
         表示名は「segzify」。認證・認可は不要です。登錄後は <code>convert_japanese_orthography</code> toolに文章を渡して變換できます。
       </p>
