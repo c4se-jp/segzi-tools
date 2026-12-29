@@ -102,7 +102,7 @@ pub fn app(state: AppState, static_dir: impl AsRef<Path>) -> Router {
     let static_dir = static_dir.as_ref();
     Router::new()
         .route("/health", get(health))
-        .route("/readyz", get(ready))
+        .route("/ready", get(ready))
         .route("/api/convert", post(convert).with_state(state))
         .route_service("/mcp", mcp)
         .fallback_service(
@@ -315,7 +315,7 @@ mod tests {
 
     #[tokio::test]
     async fn serves_health_and_readiness_endpoints() {
-        for path in ["/health", "/readyz"] {
+        for path in ["/health", "/ready"] {
             let response = test_app()
                 .oneshot(HttpRequest::get(path).body(Body::empty()).unwrap())
                 .await

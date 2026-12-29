@@ -111,7 +111,7 @@ jobs:
             "$CANDIDATE_URL/health"
           curl --fail --silent --show-error --retry 10 --retry-connrefused \
             --retry-all-errors --retry-delay 4 --max-time 15 \
-            "$CANDIDATE_URL/readyz"
+            "$CANDIDATE_URL/ready"
           curl --fail --silent --show-error --retry 10 --retry-connrefused \
             --retry-all-errors --retry-delay 4 --max-time 15 \
             "$CANDIDATE_URL/" | rg -q '文章を、正字・正かなづかひへ'
