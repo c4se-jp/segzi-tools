@@ -3,6 +3,11 @@ output "service_url" {
   value       = google_cloud_run_v2_service.segzify.uri
 }
 
+output "domain_mapping_dns_records" {
+  description = "DNS records to configure for the Cloud Run custom domain."
+  value       = google_cloud_run_domain_mapping.segzify.status[0].resource_records
+}
+
 output "artifact_repository" {
   description = "Docker repository used by GitHub Actions."
   value       = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.containers.repository_id}"

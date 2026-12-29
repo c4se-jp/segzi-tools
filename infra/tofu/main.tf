@@ -144,6 +144,19 @@ resource "google_cloud_run_v2_service" "segzify" {
   depends_on = [google_project_service.enabled]
 }
 
+resource "google_cloud_run_domain_mapping" "segzify" {
+  location = var.region
+  name     = "segzify.c4se.jp"
+
+  metadata {
+    namespace = var.project_id
+  }
+
+  spec {
+    route_name = google_cloud_run_v2_service.segzify.name
+  }
+}
+
 resource "google_cloud_run_v2_service_iam_member" "public" {
   project  = var.project_id
   location = google_cloud_run_v2_service.segzify.location
