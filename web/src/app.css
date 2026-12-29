@@ -323,6 +323,37 @@ textarea::placeholder {
   padding: clamp(1rem, 3vw, 1.5rem);
 }
 
+.mcp-card h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.mcp-help,
+.mcp-details {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+
+.mcp-help {
+  margin: 0.75rem 0 0.6rem;
+}
+
+.mcp-endpoint {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--md-shape-corner-small);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.85rem;
+}
+
+.mcp-details {
+  margin: 0.75rem 0 0;
+}
+
 .report-heading {
   display: flex;
   align-items: center;
