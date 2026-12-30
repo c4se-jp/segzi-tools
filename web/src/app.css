@@ -75,17 +75,6 @@ textarea:focus-visible {
   text-decoration: none;
 }
 
-.brand-mark {
-  display: grid;
-  width: 2rem;
-  height: 2rem;
-  place-items: center;
-  border-radius: 0.65rem;
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  font-size: 1.2rem;
-}
-
 main {
   width: min(100% - 2rem, 68rem);
   margin: 0 auto;
