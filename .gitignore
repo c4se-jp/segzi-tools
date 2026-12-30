@@ -1,6 +1,7 @@
 *.log
 /.delta/
 /target/
+/dist/
 tags*
 /web/node_modules/
 /web/.svelte-kit/
