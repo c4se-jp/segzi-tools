@@ -1,4 +1,5 @@
 <script>
+  import { asset } from "$app/paths";
   import { onMount } from "svelte";
   import { convertText, MAX_TEXT_CODE_POINTS, textLength } from "#lib/api.js";
   import { registerWebMcpTool } from "#lib/webmcp.js";
@@ -118,7 +119,7 @@
 <div class="page-shell">
   <header class="top-bar">
     <a class="brand" href="/" aria-label="segzify home">
-      <span class="brand-mark" aria-hidden="true">正</span>
+      <img src={asset("favicon.svg")} alt="" width="32" height="32" />
       <span>segzify</span>
     </a>
   </header>
