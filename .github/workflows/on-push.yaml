@@ -4,6 +4,16 @@ name: deploy Cloud Run
   push:
     branches:
       - main
+    paths:
+      - ".github/workflows/on-push.yaml"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "dic/**"
+      - "server/**"
+      - "src/**"
+      - "web/**"
+      - ".dockerignore"
+      - "Dockerfile"
   workflow_dispatch:
 
 concurrency:
