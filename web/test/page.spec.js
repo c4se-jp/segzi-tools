@@ -38,7 +38,7 @@ test("shows the loading, result, report, and edited-input states", async () => {
   expect(input.disabled).toBe(false);
   expect(clearButton.disabled).toBe(false);
   expect(convertButton.disabled).toBe(true);
-  expect(screen.getByRole("status").textContent).toContain("變換しています");
+  expect(screen.getByRole("status").textContent).toContain("變換してゐます");
 
   resolveFetch({
     ok: true,

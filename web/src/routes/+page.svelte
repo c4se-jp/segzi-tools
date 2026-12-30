@@ -45,7 +45,7 @@
     isWorking = true;
     error = "";
     copied = false;
-    status = "變換しています…";
+    status = "變換してゐます…";
     try {
       const result = await convertText(text);
       if (version !== requestVersion) return;
