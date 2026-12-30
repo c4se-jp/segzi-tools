@@ -110,10 +110,14 @@ test("converts after input settles and ignores an obsolete response", async () =
   expect(fetchMock).toHaveBeenCalledTimes(1);
 
   await fireEvent.input(input, { target: { value: "最後の文章" } });
-  pendingResponses[0]({
+  await vi.advanceTimersByTimeAsync(500);
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+
+  vi.useRealTimers();
+  pendingResponses[1]({
     ok: true,
     json: async () => ({
-      result: "古い結果",
+      result: "新しい結果",
       report: {
         unresolved_ambiguous_characters: [],
         boundary_skipped_compound_replacements: [],
@@ -121,8 +125,59 @@ test("converts after input settles and ignores an obsolete response", async () =
       },
     }),
   });
-  await Promise.resolve();
-  expect(screen.queryByText("古い結果")).toBeNull();
+  await screen.findByText("新しい結果");
 
+  let signalOldJsonRead = /** @type {() => void} */ (() => {});
+  const oldJsonRead = /** @type {Promise<void>} */ (
+    new Promise((resolve) => {
+      signalOldJsonRead = () => resolve(undefined);
+    })
+  );
+  pendingResponses[0]({
+    ok: true,
+    json: async () => {
+      signalOldJsonRead();
+      return {
+        result: "古い結果",
+        report: {
+          unresolved_ambiguous_characters: [],
+          boundary_skipped_compound_replacements: [],
+          unresolved_bunka_replacements: [],
+        },
+      };
+    },
+  });
+  await oldJsonRead;
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(screen.queryByText("古い結果")).toBeNull();
+});
+
+test("waits for IME composition to finish before scheduling conversion", async () => {
+  vi.useFakeTimers();
+  const fetchMock = vi.fn(async () => ({
+    ok: true,
+    json: async () => ({
+      result: "かな",
+      report: {
+        unresolved_ambiguous_characters: [],
+        boundary_skipped_compound_replacements: [],
+        unresolved_bunka_replacements: [],
+      },
+    }),
+  }));
+  vi.stubGlobal("fetch", fetchMock);
+  render(Page);
+
+  const input = /** @type {HTMLTextAreaElement} */ (screen.getByRole("textbox", { name: "原文" }));
+  await fireEvent.compositionStart(input);
+  await fireEvent.input(input, { target: { value: "かな" } });
+  await vi.advanceTimersByTimeAsync(600);
+  expect(fetchMock).toHaveBeenCalledTimes(0);
+
+  await fireEvent.compositionEnd(input);
+  await vi.advanceTimersByTimeAsync(499);
+  expect(fetchMock).toHaveBeenCalledTimes(0);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
   vi.useRealTimers();
 });

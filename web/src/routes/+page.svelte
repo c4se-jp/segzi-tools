@@ -10,10 +10,13 @@
   let status = $state("文章を入力すると變換結果と確認候補を表示します。");
   let error = $state("");
   let copied = $state(false);
+  let isComposing = $state(false);
   let debounceTimer = /** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined);
   let requestVersion = 0;
   let characterCount = $derived(textLength(source));
-  let canConvert = $derived(!isWorking && source.trim().length > 0 && characterCount <= MAX_TEXT_CODE_POINTS);
+  let canConvert = $derived(
+    !isWorking && !isComposing && source.trim().length > 0 && characterCount <= MAX_TEXT_CODE_POINTS,
+  );
   let reportCount = $derived(
     converted
       ? [
@@ -86,9 +89,21 @@
     error = "";
     copied = false;
     status = "入力が變はりました。";
-    if (source.trim() && characterCount <= MAX_TEXT_CODE_POINTS) {
+    if (!isComposing && source.trim() && characterCount <= MAX_TEXT_CODE_POINTS) {
       debounceTimer = setTimeout(convert, 500);
     }
+  }
+
+  function compositionStarted() {
+    isComposing = true;
+    clearTimeout(debounceTimer);
+    requestVersion += 1;
+    isWorking = false;
+  }
+
+  function compositionEnded() {
+    isComposing = false;
+    inputChanged();
   }
 </script>
 
@@ -129,6 +144,8 @@
             id="source"
             bind:value={source}
             oninput={inputChanged}
+            oncompositionstart={compositionStarted}
+            oncompositionend={compositionEnded}
             placeholder="ここに日本語の文章を入力してください"
             aria-describedby="input-help status-message"
             spellcheck="false"
