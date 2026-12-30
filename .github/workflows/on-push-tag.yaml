@@ -7,7 +7,7 @@ name: Build segzify releases
   pull_request:
     paths:
       - ".github/workflows/on-push-tag.yaml"
-      - "scripts/package-release.py"
+      - "scripts/package_release.clj"
       - "licenses/**"
 
 concurrency:

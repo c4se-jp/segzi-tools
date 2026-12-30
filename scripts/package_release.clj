@@ -48,7 +48,12 @@
 (defn notice-files
   [package]
   (let [crate (fs/parent (get package "manifest_path"))
-        named-notices (fs/glob crate "{license,licence,copying,copyright,notice,unlicense}*")
+        named-notices (filter
+                        (fn [path]
+                          (let [filename (str/lower-case (fs/file-name path))]
+                            (some #(str/starts-with? filename %)
+                                  ["license" "licence" "copying" "copyright" "notice" "unlicense"])))
+                        (fs/list-dir crate))
         declared-license (when-let [license-file (get package "license_file")]
                            [(fs/path crate license-file)])
         lindera-license (when (contains? #{"lindera" "lindera-dictionary" "lindera-unidic"}
@@ -108,7 +113,7 @@
             archive (fs/path output (str archive-name (if windows? ".zip" ".tar.gz")))]
         (if windows?
           (shell/sh "powershell" "-NoProfile" "-Command"
-                    (str "Compress-Archive -Path '" (fs/path package-dir "*")
+                    (str "Compress-Archive -Path '" package-dir
                          "' -DestinationPath '" archive "'"))
           (run-command! "tar" "-czf" archive "-C" temporary archive-name))
         (archive-contents! archive windows?)
