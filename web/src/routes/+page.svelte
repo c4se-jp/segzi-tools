@@ -8,7 +8,7 @@
   let source = $state("");
   let converted = $state(/** @type {import('#lib/types.d.ts').ConversionResponse | null} */ (null));
   let isWorking = $state(false);
-  let status = $state("文章を入力すると變換結果と確認候補を表示します。");
+  let status = $state("文章を入力すると變換結果と變換候補が一つに定まらなかった語を表示します。");
   let error = $state("");
   let copied = $state(false);
   let isComposing = $state(false);
@@ -45,16 +45,16 @@
     isWorking = true;
     error = "";
     copied = false;
-    status = "變換しています…";
+    status = "變換してゐます…";
     try {
       const result = await convertText(text);
       if (version !== requestVersion) return;
       converted = result;
-      status = "變換が完了しました。原文と照らし合はせて確認してください。";
+      status = "變換が完了しました。";
     } catch (cause) {
       if (version !== requestVersion) return;
       error = cause instanceof Error ? cause.message : "變換に失敗しました。";
-      status = "變換できませんでした。入力を確認して、もう一度お試しください。";
+      status = "變換できませんでした。入力を確認して、もう一度試してください。";
     } finally {
       if (version === requestVersion) isWorking = false;
     }
@@ -67,7 +67,7 @@
       copied = true;
       status = "變換結果をclipboardへcopyしました。";
     } catch {
-      status = "clipboardへcopyできませんでした。browserのpermissionを確認してください。";
+      status = "clipboardへcopyできませんでした。Web browserのpermissionを確認してください。";
     }
   }
 
@@ -128,7 +128,7 @@
     <section class="intro" aria-labelledby="page-title">
       <h1 id="page-title">文章を正字・正かなづかひに變換</h1>
       <p class="intro-copy">
-        入力した文章を變換します。迷ひやすい箇所も確認できます。變換結果は必ずしも正確ではありません。原文と照らし合はせて御確認ください。
+        入力した文章を變換します。
       </p>
     </section>
 
@@ -200,8 +200,8 @@
       <section class="report-card" aria-labelledby="report-title">
         <div class="report-heading">
           <div>
-            <p class="eyebrow">確認の手がかり</p>
-            <h2 id="report-title">變換時に見つかった候補</h2>
+            <p class="eyebrow">確認の要る點</p>
+            <h2 id="report-title">變換先が一つに定まらない語</h2>
           </div>
           <span class="report-count">{reportCount}件</span>
         </div>

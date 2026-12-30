@@ -79,7 +79,7 @@ input/output fileとreportの出力先を指定する例（`--report-output` の
 segzify original.txt --output converted.txt --report json --report-output report.json
 ```
 
-旣存fileがすでに變換濟みかを調べるには `--check` を使います。差分があれば終了status 1となり、標準出力には書きません。
+旣存fileがすでに變換濟みかを調べるには `--check` を使ひます。差分があれば終了status 1となり、標準出力には書きません。
 
 ```sh
 segzify --check original.txt
