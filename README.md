@@ -14,6 +14,9 @@
 
 ### 導入
 
+[GitHub Releases](https://github.com/c4se-jp/segzi-tools/releases/latest) から macOS・Linux・Windows 向けの實行ファイルを取得できます。
+對應するアーカイブを展開し、同梱の `segzify`（Windows では `segzify.exe`）を `PATH` の通ったディレクトリへ置いてください。Rust の導入は不要です。
+
 Rust 1.98.1以降を用意して、Git repositoryからinstallできます。
 
 ```sh
@@ -26,7 +29,7 @@ cloneしたworking treeからinstallする場合:
 cargo install --path . --locked
 ```
 
-source packageに含めるfilesとrelease版實行fileの容量を測定する方法は[配布と資源計測](docs/distribution.md)を參照してください。
+對應環境、公開手順、實行ファイルの容量の測り方は[配布と資源計測](docs/distribution.md)を參照してください。
 
 ### 使用法
 
