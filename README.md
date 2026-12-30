@@ -14,7 +14,7 @@
 
 ### 導入
 
-[GitHub Releases](https://github.com/c4se-jp/segzi-tools/releases/latest) から macOS・Linux・Windows 向けの實行ファイルを取得できます。
+[GitHub Releases](https://github.com/c4se-jp/segzi-tools/releases/latest) から macOS（Apple Silicon）・Linux・Windows 向けの實行ファイルを取得できます。
 對應するアーカイブを展開し、同梱の `segzify`（Windows では `segzify.exe`）を `PATH` の通ったディレクトリへ置いてください。Rust の導入は不要です。
 
 Rust 1.98.1以降を用意して、Git repositoryからinstallできます。

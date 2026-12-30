@@ -7,7 +7,6 @@
 | 環境 | ファイル名の末尾 |
 | --- | --- |
 | macOS（Apple Silicon） | `aarch64-apple-darwin.tar.gz` |
-| macOS（Intel） | `x86_64-apple-darwin.tar.gz` |
 | Linux（64 bit ARM、glibc 2.35 以降） | `aarch64-unknown-linux-gnu.tar.gz` |
 | Linux（64 bit x86、glibc 2.35 以降） | `x86_64-unknown-linux-gnu.tar.gz` |
 | Windows（64 bit x86） | `x86_64-pc-windows-msvc.zip` |
