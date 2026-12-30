@@ -3,31 +3,30 @@
   "檢證済みの segzify と利用ライセンスを配布アーカイブにまとめる。"
   (:require
     [babashka.fs :as fs]
+    [cheshire.core :as json]
     [clojure.java.shell :as shell]
-    [clojure.string :as str]
-    [cheshire.core :as json])
+    [clojure.string :as str])
   (:import
-    (java.nio.file
-      Files
-      Path)
-    (java.nio.file.attribute
-      FileAttribute)
     (java.util.zip
       ZipFile)))
 
+
 (def repository-root (fs/absolutize (fs/parent (fs/parent *file*))))
 
-(defn run!
+
+(defn run-command!
   [& args]
   (let [{:keys [exit out err]} (apply shell/sh (map str args))]
     (when-not (zero? exit)
       (throw (ex-info (str "Command failed: " (first args) "\n" err) {:args args :exit exit})))
     (str/trim out)))
 
+
 (defn cargo-metadata
   [target]
   (json/parse-string
-    (run! "cargo" "metadata" "--format-version" "1" "--locked" "--filter-platform" target)))
+    (run-command! "cargo" "metadata" "--format-version" "1" "--locked" "--filter-platform" target)))
+
 
 (defn transitive-runtime-dependencies
   [{:keys [packages resolve]}]
@@ -45,6 +44,7 @@
           (recur (into (pop pending) dependencies) (into seen dependencies)))
         (map packages-by-id (disj seen root))))))
 
+
 (defn notice-files
   [package]
   (let [crate (fs/parent (get package "manifest_path"))
@@ -52,9 +52,10 @@
         declared-license (when-let [license-file (get package "license_file")]
                            [(fs/path crate license-file)])
         lindera-license (when (contains? #{"lindera" "lindera-dictionary" "lindera-unidic"}
-                                          (get package "name"))
+                                         (get package "name"))
                           [(fs/path repository-root "licenses/Lindera.txt")])]
     (distinct (concat named-notices declared-license lindera-license))))
+
 
 (defn copy-notices!
   [metadata destination]
@@ -65,15 +66,16 @@
                                  (str (get package "name") "-" (get package "version"))))]
       (when-not files
         (throw (ex-info (str "No license or notice files found for " (get package "id"))
-                        {:package (get package "id") })))
+                        {:package (get package "id")})))
       (doseq [file files]
         (fs/copy file (fs/path package-dir (fs/file-name file))))))
-  (let [sysroot (run! "rustc" "--print" "sysroot")
+  (let [sysroot (run-command! "rustc" "--print" "sysroot")
         rust-docs (fs/path sysroot "share/doc/rust")
         rust-destination (fs/create-dirs (fs/path destination "rust"))]
     (fs/copy-tree (fs/path rust-docs "licenses") (fs/path rust-destination "licenses"))
     (fs/copy (fs/path rust-docs "COPYRIGHT-library.html")
              (fs/path rust-destination "COPYRIGHT-library.html"))))
+
 
 (defn archive-contents!
   [archive windows?]
@@ -82,25 +84,23 @@
       (let [entries (enumeration-seq (.entries zip))]
         (when-not (some #(str/ends-with? (.getName %) "/segzify.exe") entries)
           (throw (ex-info "Release archive does not contain segzify.exe" {:archive archive})))))
-    (let [contents (run! "tar" "-tzf" archive)]
+    (let [contents (run-command! "tar" "-tzf" archive)]
       (when-not (str/includes? contents "/segzify")
         (throw (ex-info "Release archive does not contain segzify" {:archive archive}))))))
 
-(defn package-release!
-  [target]
-  (let [compiler (run! "rustc" "-vV")
-        _ (when-not (str/includes? compiler (str "host: " target))
-            (throw (ex-info (str "Expected a native build for " target) {:target target})))
-        metadata (cargo-metadata target)
-        root (first (filter #(= "segzify" (get % "name")) (get metadata "packages")))
+
+(defn package-in-directory!
+  [target metadata output]
+  (let [root (first (filter #(= "segzify" (get % "name")) (get metadata "packages")))
         version (get root "version")
         windows? (str/ends-with? target "windows-msvc")
         executable (if windows? "segzify.exe" "segzify")
         archive-name (str "segzify-v" version "-" target)
         binary (fs/path (get metadata "target_directory") "release" executable)
-        output (fs/create-dirs (fs/path repository-root "dist"))]
-    (fs/with-temp-dir [temporary {:prefix "segzify-release-"}]
-      (let [package-dir (fs/create-dirs (fs/path temporary archive-name))
+        temporary (fs/create-temp-dir {:prefix "segzify-release-" :dir (str repository-root)})]
+    (try
+      (let [temporary (str temporary)
+            package-dir (fs/create-dirs (fs/path temporary archive-name))
             _ (fs/copy binary (fs/path package-dir executable))
             _ (doseq [file ["LICENSE" "README.md"]]
                 (fs/copy (fs/path repository-root file) (fs/path package-dir file)))
@@ -110,16 +110,29 @@
           (shell/sh "powershell" "-NoProfile" "-Command"
                     (str "Compress-Archive -Path '" (fs/path package-dir "*")
                          "' -DestinationPath '" archive "'"))
-          (run! "tar" "-czf" archive "-C" temporary archive-name))
+          (run-command! "tar" "-czf" archive "-C" temporary archive-name))
         (archive-contents! archive windows?)
-        (let [version-output (run! (fs/path package-dir executable) "--version")
-              conversion (run! "bash" "-c"
-                               (str "printf '国語を学ぶ' | " (fs/path package-dir executable)))]
+        (let [version-output (run-command! (fs/path package-dir executable) "--version")
+              conversion (run-command! "bash" "-c"
+                                       (str "printf '国語を学ぶ' | " (fs/path package-dir executable)))]
           (when-not (= version-output (str "segzify " version))
             (throw (ex-info "Unexpected binary version" {:actual version-output})))
           (when-not (= conversion "國語を學ぶ")
             (throw (ex-info "Unexpected conversion result" {:actual conversion}))))
-        (println archive)))))
+        (println archive))
+      (finally
+        (fs/delete-tree temporary {:force true})))))
+
+
+(defn package-release!
+  [target]
+  (let [compiler (run-command! "rustc" "-vV")
+        _ (when-not (str/includes? compiler (str "host: " target))
+            (throw (ex-info (str "Expected a native build for " target) {:target target})))
+        metadata (cargo-metadata target)
+        output (fs/create-dirs (fs/path repository-root "dist"))]
+    (package-in-directory! target metadata output)))
+
 
 (when (= *file* (System/getProperty "babashka.file"))
   (package-release! (first *command-line-args*)))
