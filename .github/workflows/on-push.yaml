@@ -5,6 +5,7 @@ name: deploy Cloud Run
     branches:
       - main
     paths:
+      - ".github/workflows/on-push.yaml"
       - "Cargo.toml"
       - "Cargo.lock"
       - "dic/**"
