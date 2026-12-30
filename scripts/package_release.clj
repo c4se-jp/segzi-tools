@@ -120,10 +120,13 @@
           (run-command! "tar" "-czf" archive "-C" temporary archive-name))
         (archive-contents! archive windows?)
         (let [version-output (run-command! (fs/path package-dir executable) "--version")
-              conversion (run-command! "bash" "-c"
-                                       (str "printf '国語を学ぶ' | " (fs/path package-dir executable)))]
+              {:keys [exit out err]} (shell/sh (str (fs/path package-dir executable))
+                                               :in "国語を学ぶ")
+              conversion (str/trim out)]
           (when-not (= version-output (str "segzify " version))
             (throw (ex-info "Unexpected binary version" {:actual version-output})))
+          (when-not (zero? exit)
+            (throw (ex-info "Packaged binary failed to convert input" {:error err :exit exit})))
           (when-not (= conversion "國語を學ぶ")
             (throw (ex-info "Unexpected conversion result" {:actual conversion}))))
         (println archive))
