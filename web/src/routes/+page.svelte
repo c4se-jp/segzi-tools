@@ -200,7 +200,7 @@
       <section class="report-card" aria-labelledby="report-title">
         <div class="report-heading">
           <div>
-            <p class="eyebrow">- 確認の要る點</p>
+            <p class="eyebrow">確認の要る點</p>
             <h2 id="report-title">變換先が一つに定まらない語</h2>
           </div>
           <span class="report-count">{reportCount}件</span>
