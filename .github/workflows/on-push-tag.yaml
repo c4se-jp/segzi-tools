@@ -102,12 +102,9 @@ jobs:
             對應するアーカイブを展開し、實行ファイルを `PATH` の通ったディレクトリへ置いてください。
         run: |
           sha256sum segzify-* > SHA256SUMS
-          if ! is_draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft); then
+          if ! gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft >/dev/null; then
             gh release create "$RELEASE_TAG" --verify-tag --draft --title "segzify $RELEASE_TAG" \
               --notes "$RELEASE_NOTES"
-          elif [[ "$is_draft" != true ]]; then
-            printf 'Release %s is already published\n' "$RELEASE_TAG"
-            exit 0
           fi
           gh release upload "$RELEASE_TAG" segzify-* SHA256SUMS --clobber
           gh release edit "$RELEASE_TAG" --draft=false
