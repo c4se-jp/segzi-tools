@@ -5,6 +5,7 @@ import Page from "../src/routes/+page.svelte";
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 test("shows the loading, result, report, and edited-input states", async () => {
@@ -34,8 +35,8 @@ test("shows the loading, result, report, and edited-input states", async () => {
   expect(convertButton.disabled).toBe(false);
   await fireEvent.click(convertButton);
 
-  expect(input.disabled).toBe(true);
-  expect(clearButton.disabled).toBe(true);
+  expect(input.disabled).toBe(false);
+  expect(clearButton.disabled).toBe(false);
   expect(convertButton.disabled).toBe(true);
   expect(screen.getByRole("status").textContent).toContain("變換しています");
 
@@ -82,4 +83,46 @@ test("shows API errors and lets the user clear the input", async () => {
   expect(
     /** @type {HTMLButtonElement} */ (screen.getByRole("button", { name: /變換する/ })).disabled,
   ).toBe(true);
+});
+
+test("converts after input settles and ignores an obsolete response", async () => {
+  vi.useFakeTimers();
+  /** @type {Array<(response: { ok: boolean, json: () => Promise<object> }) => void>} */
+  const pendingResponses = [];
+  const fetchMock = vi.fn(
+    () =>
+      new Promise((resolve) => {
+        pendingResponses.push(resolve);
+      }),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  render(Page);
+
+  const input = /** @type {HTMLTextAreaElement} */ (screen.getByRole("textbox", { name: "原文" }));
+  await fireEvent.input(input, { target: { value: "最初の文章" } });
+  await vi.advanceTimersByTimeAsync(400);
+  expect(fetchMock).toHaveBeenCalledTimes(0);
+
+  await fireEvent.input(input, { target: { value: "新しい文章" } });
+  await vi.advanceTimersByTimeAsync(499);
+  expect(fetchMock).toHaveBeenCalledTimes(0);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+
+  await fireEvent.input(input, { target: { value: "最後の文章" } });
+  pendingResponses[0]({
+    ok: true,
+    json: async () => ({
+      result: "古い結果",
+      report: {
+        unresolved_ambiguous_characters: [],
+        boundary_skipped_compound_replacements: [],
+        unresolved_bunka_replacements: [],
+      },
+    }),
+  });
+  await Promise.resolve();
+  expect(screen.queryByText("古い結果")).toBeNull();
+
+  vi.useRealTimers();
 });

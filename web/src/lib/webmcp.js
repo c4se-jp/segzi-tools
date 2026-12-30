@@ -15,7 +15,7 @@ export function registerWebMcpTool(modelContext = browserModelContext) {
 
   modelContext.registerTool({
     name: "convert_japanese_orthography",
-    description: "日本語文を正字・正かなづかひへ變換し、確認候補を返します。",
+    description: "日本語文を正字・正かなづかひに變換して確認候補を返します。",
     inputSchema: {
       type: "object",
       properties: {
