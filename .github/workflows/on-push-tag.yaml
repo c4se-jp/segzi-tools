@@ -57,6 +57,10 @@ jobs:
           fi
           rustup toolchain install "$rust_version" --profile minimal --component rust-docs
           printf 'RUSTUP_TOOLCHAIN=%s\n' "$rust_version" >> "$GITHUB_ENV"
+      - name: Babashka をインストール
+        uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74 # 13.7.0
+        with:
+          bb: 1.13.224
       - name: 實行ファイルをビルド
         env:
           RUSTFLAGS: ${{ runner.os == 'Windows' && '-C target-feature=+crt-static' || '' }}
@@ -64,7 +68,7 @@ jobs:
       - name: 配布用のアーカイブを作成して檢證
         env:
           TARGET: ${{ matrix.target }}
-        run: python scripts/package-release.py "$TARGET"
+        run: bb scripts/package_release.clj "$TARGET"
       - name: アーカイブを保存
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
