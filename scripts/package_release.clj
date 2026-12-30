@@ -87,7 +87,9 @@
   (if windows?
     (with-open [zip (ZipFile. (str archive))]
       (let [entries (enumeration-seq (.entries zip))]
-        (when-not (some #(str/ends-with? (.getName %) "/segzify.exe") entries)
+        (when-not (some #(str/ends-with? (str/replace (.getName %) "\\" "/")
+                                         "/segzify.exe")
+                        entries)
           (throw (ex-info "Release archive does not contain segzify.exe" {:archive archive})))))
     (let [contents (run-command! "tar" "-tzf" archive)]
       (when-not (str/includes? contents "/segzify")
