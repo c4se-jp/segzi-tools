@@ -115,7 +115,7 @@ jobs:
           page="$(curl --fail --silent --show-error --retry 10 --retry-connrefused \
             --retry-all-errors --retry-delay 4 --max-time 15 \
             "$CANDIDATE_URL/")"
-          grep -Fq '文章を、正字・正かなづかひへ' <<< "$page"
+          grep -Fq '文章を正字・正かなづかひに變換' <<< "$page"
           response="$(curl --fail --silent --show-error \
             -H 'content-type: application/json' \
             -d '{"text":"国語を学ぶ"}' \
