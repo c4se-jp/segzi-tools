@@ -86,25 +86,10 @@ textarea:focus-visible {
   font-size: 1.2rem;
 }
 
-.privacy-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: 0.8125rem;
-}
-
-.privacy-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: var(--md-shape-corner-full);
-  background: var(--md-sys-color-success);
-}
-
 main {
   width: min(100% - 2rem, 68rem);
   margin: 0 auto;
-  padding: clamp(2.25rem, 6vw, 5rem) 0 3rem;
+  padding: 2rem 0 3rem;
 }
 
 .intro {
@@ -213,7 +198,8 @@ textarea::placeholder {
 }
 
 .result-box {
-  min-height: 17rem;
+  height: 17rem;
+  overflow: auto;
   overflow-wrap: anywhere;
   padding: 1rem;
   border: 1px solid var(--md-sys-color-outline-variant);
@@ -452,10 +438,6 @@ textarea::placeholder {
 @media (max-width: 32rem) {
   .top-bar {
     padding: 0 1rem;
-  }
-
-  .privacy-note {
-    font-size: 0.7rem;
   }
 
   .intro-copy {
