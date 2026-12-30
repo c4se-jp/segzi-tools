@@ -49,7 +49,7 @@ jobs:
           import json
           import sys
           package = next(p for p in json.load(sys.stdin)["packages"] if p["name"] == "segzify")
-          print(package["version"], package["rust-version"])
+          sys.stdout.buffer.write("{} {}\n".format(package["version"], package["rust_version"]).encode())
           ')
           if [[ -n "$RELEASE_TAG" && "$RELEASE_TAG" != "v$version" ]]; then
             printf 'Tag %s does not match Cargo.toml version %s\n' "$RELEASE_TAG" "$version" >&2
