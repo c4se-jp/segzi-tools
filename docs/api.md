@@ -10,7 +10,7 @@ Web APIとMCP toolは、同じRust變換engineを呼び出す。request本文や
 {"text":"国語を学ぶ"}
 ```
 
-成功時はHTTP 200で、`result`に變換結果、`report`に確認候補を返す。
+成功時はHTTP 200で、`result`に變換結果、`report`に變換先が一つに定まらない字や置換を見送った語句の情報を返す。
 
 ```json
 {

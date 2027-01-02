@@ -11,6 +11,6 @@
       {/each}
     </ul>
   {:else}
-    <p class="no-items">該當する候補はありません。</p>
+    <p class="no-items">該當するものはありません。</p>
   {/if}
 </section>
