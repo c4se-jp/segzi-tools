@@ -15,7 +15,7 @@
 標準入力から讀み、變換結果を標準出力へ書く例:
 
 ```sh
-printf '国語を学ぶ\n' | segzify
+printf '國語を学ぶ\n' | segzify
 ```
 
 ```text
@@ -64,6 +64,29 @@ MCP clientにStreamable HTTP serverとして `https://segzify.c4se.jp/mcp` を�
 ### WebMCP
 
 ChromeがWebMCP APIを提供する場合、Web pageは同じ變換機能をbrowser toolとして登錄します。APIがないbrowserでは通常のWeb UIを使へます。WebMCPはsecure contextを要する試驗的なbrowser機能で、Chromeでの提供狀況に依存します。
+
+## segzi-seg-kana skill
+
+### Codex
+
+Codex CLIの組込み `$skill-installer` を使ひ、GitHub repository內のskillを導入できます。Codex CLIで次の依賴をします。
+
+```text
+$skill-installer
+Install the skill from c4se-jp/segzi-tools at .agents/skills/segzi-seg-kana for my user.
+```
+
+導入後は `/skills` から選ぶか、`$segzi-seg-kana` と指定して使ひます。
+
+### Claude Code
+
+GitHub CLIのpreview command `gh skill install` で導入できます。
+
+```sh
+gh skill install c4se-jp/segzi-tools .agents/skills/segzi-seg-kana/SKILL.md --agent claude-code --scope user --allow-hidden-dirs
+```
+
+導入後は新しいsessionを開始し、`/segzi-seg-kana` と指定して使ひます。
 
 ## Font
 
