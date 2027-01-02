@@ -9,22 +9,42 @@ use std::{
 
 #[derive(Clone, ValueEnum)]
 enum ReportFormat {
+    /// 人が讀む形式で出力します。
     Text,
+    /// JSON形式で出力します。
     Json,
+    /// 變換情報を出力しません。
     None,
 }
 #[derive(Parser)]
-#[command(name = "segzify", version)]
+#[command(
+    name = "segzify",
+    version,
+    about = "日本語文を正字・正かなづかひへ變換します。"
+)]
 struct Args {
+    /// 變換するUTF-8 text file。省略した時は標準入力から讀みます。
     input: Option<PathBuf>,
+
+    /// 變換結果の出力先file。省略した時は標準出力へ書きます。--checkとは倂用できません。
     #[arg(short, long, conflicts_with = "check")]
     output: Option<PathBuf>,
+
+    /// 變換情報の形式。
+    /// --report-outputを指定し--reportを省略した時にはtext形式で出力します。
     #[arg(long, value_enum)]
     report: Option<ReportFormat>,
+
+    /// 變換情報の出力先file。省略した時は標準error出力へ書きます。
+    /// --reportを省略した時はtext形式で出力します。--report noneを指定してゐれば出力しません。
     #[arg(long)]
     report_output: Option<PathBuf>,
+
+    /// 變換結果を出力せず、入力が既に正字・正かなづかひであるか檢査します。正字・正かなづかひでなければ終了statusを1とします。
     #[arg(long)]
     check: bool,
+
+    /// 變換先が一つに定まらない字や、置換を見送った語句があれば終了statusを2とします。
     #[arg(long)]
     fail_on_unresolved: bool,
 }

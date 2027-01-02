@@ -54,7 +54,9 @@ test("shows the loading, result, report, and edited-input states", async () => {
 
   await waitFor(() => expect(screen.getByText("國語を學ぶ")).toBeTruthy());
   expect(screen.getByRole("status").textContent).toContain("變換が完了");
-  expect(screen.getByRole("heading", { name: "變換先が一つに定まらない語" })).toBeTruthy();
+  expect(
+    screen.getByRole("heading", { name: "變換先が一つに定まらない字・置換を見送った語句" }),
+  ).toBeTruthy();
   expect(screen.getByText("例 → 例（1件）")).toBeTruthy();
 
   await fireEvent.input(input, { target: { value: "別の文章" } });

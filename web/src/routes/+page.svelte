@@ -8,7 +8,7 @@
   let source = $state("");
   let converted = $state(/** @type {import('#lib/types.d.ts').ConversionResponse | null} */ (null));
   let isWorking = $state(false);
-  let status = $state("文章を入力すると變換結果と變換候補が一つに定まらなかった語を表示します。");
+  let status = $state("文章を入力すると變換結果と、變換先が一つに定まらない字や置換を見送った語句を表示します。");
   let error = $state("");
   let copied = $state(false);
   let isComposing = $state(false);
@@ -127,9 +127,6 @@
   <main>
     <section class="intro" aria-labelledby="page-title">
       <h1 id="page-title">文章を正字・正かなづかひに變換</h1>
-      <p class="intro-copy">
-        入力した文章を變換します。
-      </p>
     </section>
 
     <section class="converter-card" aria-label="文章の變換">
@@ -201,11 +198,10 @@
         <div class="report-heading">
           <div>
             <p class="eyebrow">確認の要る點</p>
-            <h2 id="report-title">變換先が一つに定まらない語</h2>
+            <h2 id="report-title">變換先が一つに定まらない字・置換を見送った語句</h2>
           </div>
           <span class="report-count">{reportCount}件</span>
         </div>
-        <p class="report-help">候補は誤變換や未變換を網羅するものではありません。文章全體を確認してください。</p>
         <div class="report-grid">
           <ReportGroup
             title="曖昧な字"
@@ -220,7 +216,7 @@
             )}
           />
           <ReportGroup
-            title="自動置換しない候補"
+            title="自動置換しない語"
             items={converted.report.unresolved_bunka_replacements.map(
               (item) => `${item.source} → ${item.target}（${item.count}件）`,
             )}
